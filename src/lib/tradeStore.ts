@@ -1,0 +1,106 @@
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { randomBytes } from "node:crypto";
+import path from "node:path";
+
+const DATA_DIR = path.join(process.cwd(), "data");
+const TRADE_FILE = path.join(DATA_DIR, "trade.json");
+
+export type LocalTradeRecord = {
+  trade_number: number;
+  order_id: string;
+  exchange: string;
+  tradingsymbol: string;
+  transaction_type: "BUY" | "SELL";
+  quantity: number;
+  product: string;
+  order_type: string;
+  variety: string;
+  price?: number;
+  trigger_price?: number;
+  sl_price?: number;
+  tp_price?: number;
+  close_price?: number;
+  closed_amount?: number;
+  pnl?: number;
+  exit_reason?: "SL" | "TP";
+  exit_order_id?: string;
+  closed_at?: string;
+  status: string;
+  created_at: string;
+  updated_at?: string;
+};
+
+export async function readLocalTrades(): Promise<LocalTradeRecord[]> {
+  try {
+    const raw = await readFile(TRADE_FILE, "utf8");
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    const total = parsed.length;
+    return (parsed as Partial<LocalTradeRecord>[]).map((item, idx) => ({
+      ...(item as LocalTradeRecord),
+      trade_number: typeof item.trade_number === "number" ? item.trade_number : total - idx,
+    }));
+  } catch (err) {
+    if (err && typeof err === "object" && (err as { code?: string }).code === "ENOENT") {
+      return [];
+    }
+    throw err;
+  }
+}
+
+async function writeLocalTrades(records: LocalTradeRecord[]): Promise<void> {
+  await mkdir(DATA_DIR, { recursive: true });
+  const tempFile = `${TRADE_FILE}.${randomBytes(6).toString("hex")}.tmp`;
+  try {
+    await writeFile(tempFile, JSON.stringify(records, null, 2), "utf8");
+    await rename(tempFile, TRADE_FILE);
+  } finally {
+    await rm(tempFile, { force: true });
+  }
+}
+
+export async function appendLocalTrade(
+  record: Omit<LocalTradeRecord, "trade_number">,
+): Promise<void> {
+  const existing = await readLocalTrades();
+  const nextNumber =
+    existing.reduce((max, item) => Math.max(max, item.trade_number ?? 0), 0) + 1;
+  existing.unshift({ ...record, trade_number: nextNumber });
+  await writeLocalTrades(existing);
+}
+
+export async function updateLocalTradeStatus(orderId: string, status: string): Promise<void> {
+  const existing = await readLocalTrades();
+  const updated = existing.map((item) =>
+    item.order_id === orderId
+      ? { ...item, status, updated_at: new Date().toISOString() }
+      : item,
+  );
+  await writeLocalTrades(updated);
+}
+
+export async function closeLocalTrade(
+  orderId: string,
+  exit: {
+    close_price: number;
+    closed_amount: number;
+    pnl: number;
+    exit_reason: "SL" | "TP";
+    exit_order_id: string;
+  },
+): Promise<void> {
+  const now = new Date().toISOString();
+  const existing = await readLocalTrades();
+  const updated = existing.map((item) =>
+    item.order_id === orderId
+      ? {
+          ...item,
+          ...exit,
+          status: "CLOSED",
+          closed_at: now,
+          updated_at: now,
+        }
+      : item,
+  );
+  await writeLocalTrades(updated);
+}

@@ -33,6 +33,10 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# local Zerodha session token
+/.zerodha-session.json
+/.zerodha-session.json.*.tmp
+
 # vercel
 .vercel
 
