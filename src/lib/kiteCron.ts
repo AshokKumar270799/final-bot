@@ -2,6 +2,7 @@ import cron from "node-cron";
 import { runBreakoutRetestCycle } from "./breakoutEngine";
 import { generateFreshAccessToken } from "./kiteAuth";
 import { isWithinMarketHoursIST } from "./kiteMonitor";
+import { isTradingDayIST, refreshHolidaysFromNse, verifyMarketOpenToday } from "./marketCalendar";
 import { evaluateMarketRegime } from "./marketRegime";
 import { runPreMarketScanner } from "./stockScanner";
 
@@ -21,6 +22,7 @@ export function startKiteTokenScheduler(): void {
   cron.schedule(
     "30 8 * * 1-5",
     async () => {
+      if (!(await isTradingDayIST())) return;
       if (isRefreshing) {
         return;
       }
@@ -41,6 +43,7 @@ export function startKiteTokenScheduler(): void {
   cron.schedule(
     "45 8 * * 1-5",
     async () => {
+      if (!(await isTradingDayIST())) return;
       try {
         await runPreMarketScanner();
       } catch (err) {
@@ -51,9 +54,25 @@ export function startKiteTokenScheduler(): void {
   );
 
   cron.schedule(
+    "16 9 * * 1-5",
+    async () => {
+      await verifyMarketOpenToday();
+    },
+    { timezone: "Asia/Kolkata" },
+  );
+
+  cron.schedule(
+    "0 7 1 * *",
+    async () => {
+      await refreshHolidaysFromNse();
+    },
+    { timezone: "Asia/Kolkata" },
+  );
+
+  cron.schedule(
     "*/15 9-15 * * 1-5",
     async () => {
-      if (!isWithinMarketHoursIST()) return;
+      if (!(await isTradingDayIST()) || !isWithinMarketHoursIST()) return;
       try {
         await evaluateMarketRegime();
         await runBreakoutRetestCycle();
