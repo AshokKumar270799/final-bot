@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { withKiteRetry } from "./kiteAuth";
+import { getAvailableEquityBalance } from "./kiteBalance";
 import { isWithinEntryWindowIST } from "./kiteMonitor";
 import { isBullishRegimeConfirmed } from "./marketRegime";
 import { readSettings } from "./settingsStore";
@@ -86,6 +87,7 @@ export async function runBreakoutRetestCycle(): Promise<void> {
   }).length;
 
   let openTradesCount = trades.filter((t) => t.status === "PLACED").length;
+  let remainingBalance = await getAvailableEquityBalance();
 
   const to = new Date();
   const from = new Date(to.getTime() - 3 * 24 * 60 * 60 * 1000);
@@ -149,6 +151,13 @@ export async function runBreakoutRetestCycle(): Promise<void> {
 
       const entryPrice = curr.close;
       const quantity = Math.max(1, Math.ceil(swing.tradeAmount / entryPrice));
+      const requiredWithBuffer = +(quantity * entryPrice * 1.002).toFixed(2);
+      if (remainingBalance < requiredWithBuffer) {
+        console.warn(
+          `[BreakoutEngine] Skipping ${stock.tradingsymbol}: insufficient balance (available ₹${remainingBalance.toFixed(2)}, required ₹${requiredWithBuffer.toFixed(2)}).`,
+        );
+        continue;
+      }
       const slPrice = +(entryPrice * (1 - swing.slPercent / 100)).toFixed(2);
       // Enforce 1:3 initial SL:TP (or configured tpPercent if higher)
       const tpPercent = Math.max(swing.tpPercent, swing.slPercent * 3);
@@ -185,6 +194,7 @@ export async function runBreakoutRetestCycle(): Promise<void> {
       existing.entered = true;
       dailyTradesCount += 1;
       openTradesCount += 1;
+      remainingBalance = +(remainingBalance - requiredWithBuffer).toFixed(2);
 
       console.log(
         `[BreakoutEngine] Entered ${stock.tradingsymbol} x${quantity} @ ₹${entryPrice} (SL: ₹${slPrice}, TP: ₹${tpPrice})`,

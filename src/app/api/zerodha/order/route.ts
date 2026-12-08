@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { withKiteRetry } from "@/lib/kiteAuth";
+import { hasSufficientBalance } from "@/lib/kiteBalance";
 import { isWithinEntryWindowIST } from "@/lib/kiteMonitor";
 import { readSettings } from "@/lib/settingsStore";
 import { appendLocalTrade, updateLocalTradeStatus } from "@/lib/tradeStore";
@@ -70,6 +71,27 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (transaction_type === "BUY") {
+      let unitPrice = typeof body.price === "number" && body.price > 0 ? body.price : 0;
+      if (unitPrice <= 0) {
+        const key = `${exchange}:${tradingsymbol}`;
+        const ltpMap = await withKiteRetry((kc) => kc.getLTP([key]));
+        unitPrice = ltpMap[key]?.last_price ?? 0;
+      }
+
+      const estimatedAmount = unitPrice > 0 ? quantity * unitPrice : swing.tradeAmount;
+      const balanceCheck = await hasSufficientBalance(estimatedAmount);
+      if (!balanceCheck.ok) {
+        return NextResponse.json(
+          {
+            status: "error",
+            message: `Insufficient balance: available ₹${balanceCheck.available.toFixed(2)}, required ₹${balanceCheck.required.toFixed(2)}.`,
+          },
+          { status: 400 },
+        );
+      }
+    }
+
     const result = await withKiteRetry((kc) =>
       kc.placeOrder("regular", {
         exchange,
