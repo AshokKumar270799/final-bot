@@ -22,7 +22,7 @@ export type LocalTradeRecord = {
   close_price?: number;
   closed_amount?: number;
   pnl?: number;
-  exit_reason?: "SL" | "TP";
+  exit_reason?: "SL" | "TP" | "MAX_HOLDING";
   exit_order_id?: string;
   closed_at?: string;
   status: string;
@@ -85,7 +85,7 @@ export async function closeLocalTrade(
     close_price: number;
     closed_amount: number;
     pnl: number;
-    exit_reason: "SL" | "TP";
+    exit_reason: "SL" | "TP" | "MAX_HOLDING";
     exit_order_id: string;
   },
 ): Promise<void> {

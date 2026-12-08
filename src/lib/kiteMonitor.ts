@@ -62,7 +62,24 @@ export function isWithinEntryWindowIST(now = new Date()): boolean {
   return totalMinutes >= entryStart && totalMinutes <= entryEnd;
 }
 
-function checkExitTrigger(trade: LocalTradeRecord, ltp: number): "SL" | "TP" | null {
+function countTradingDaysBetween(startIso: string, end = new Date()): number {
+  const start = new Date(startIso);
+  if (Number.isNaN(start.getTime())) return 0;
+  let count = 0;
+  const cursor = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()));
+  const endUtc = Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
+  while (cursor.getTime() < endUtc) {
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+    const day = cursor.getUTCDay();
+    if (day !== 0 && day !== 6) count += 1;
+  }
+  return count;
+}
+
+function checkExitTrigger(trade: LocalTradeRecord, ltp: number): "SL" | "TP" | "MAX_HOLDING" | null {
+  if (countTradingDaysBetween(trade.created_at) >= 15) {
+    return "MAX_HOLDING";
+  }
   if (trade.transaction_type === "BUY") {
     if (trade.sl_price !== undefined && ltp <= trade.sl_price) return "SL";
     if (trade.tp_price !== undefined && ltp >= trade.tp_price) return "TP";

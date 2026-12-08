@@ -1,5 +1,9 @@
 import cron from "node-cron";
+import { runBreakoutRetestCycle } from "./breakoutEngine";
 import { generateFreshAccessToken } from "./kiteAuth";
+import { isWithinMarketHoursIST } from "./kiteMonitor";
+import { evaluateMarketRegime } from "./marketRegime";
+import { runPreMarketScanner } from "./stockScanner";
 
 let isScheduled = false;
 let isRefreshing = false;
@@ -33,4 +37,32 @@ export function startKiteTokenScheduler(): void {
   );
 
   console.log("[KiteCron] Pre-market token refresh scheduled for 08:30 IST (Mon-Fri).");
+
+  cron.schedule(
+    "45 8 * * 1-5",
+    async () => {
+      try {
+        await runPreMarketScanner();
+      } catch (err) {
+        console.error("[KiteCron] Pre-market scanner failed:", err);
+      }
+    },
+    { timezone: "Asia/Kolkata" },
+  );
+
+  cron.schedule(
+    "*/15 9-15 * * 1-5",
+    async () => {
+      if (!isWithinMarketHoursIST()) return;
+      try {
+        await evaluateMarketRegime();
+        await runBreakoutRetestCycle();
+      } catch (err) {
+        console.error("[KiteCron] 15m strategy cycle failed:", err);
+      }
+    },
+    { timezone: "Asia/Kolkata" },
+  );
+
+  console.log("[KiteCron] Pre-market scanner (08:45 IST) and 15m Breakout+Retest cycle scheduled.");
 }
