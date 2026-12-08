@@ -22,3 +22,22 @@ export async function hasSufficientBalance(
     required,
   };
 }
+
+export function calculateBoundedQuantity(
+  tradeAmount: number,
+  price: number,
+  maxBufferPct = 0.05,
+): { ok: boolean; quantity: number; orderValue: number; minAmount: number; maxAmount: number } {
+  const quantity = Math.max(1, Math.ceil(tradeAmount / price));
+  const orderValue = +(quantity * price).toFixed(2);
+  const minAmount = tradeAmount;
+  const maxAmount = +(tradeAmount * (1 + maxBufferPct)).toFixed(2);
+
+  return {
+    ok: orderValue >= minAmount && orderValue <= maxAmount,
+    quantity,
+    orderValue,
+    minAmount,
+    maxAmount,
+  };
+}

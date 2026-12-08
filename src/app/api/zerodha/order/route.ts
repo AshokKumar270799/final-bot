@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { withKiteRetry } from "@/lib/kiteAuth";
-import { hasSufficientBalance } from "@/lib/kiteBalance";
+import { calculateBoundedQuantity, hasSufficientBalance } from "@/lib/kiteBalance";
 import { isWithinEntryWindowIST } from "@/lib/kiteMonitor";
 import { readSettings } from "@/lib/settingsStore";
 import { appendLocalTrade, getOpenBuySymbols, updateLocalTradeStatus } from "@/lib/tradeStore";
@@ -49,7 +49,17 @@ export async function POST(request: Request) {
   let quantity = body.quantity !== undefined ? Number(body.quantity) : 0;
 
   if ((!Number.isInteger(quantity) || quantity <= 0) && typeof body.price === "number" && body.price > 0) {
-    quantity = Math.max(1, Math.ceil(swing.tradeAmount / body.price));
+    const sizing = calculateBoundedQuantity(swing.tradeAmount, body.price);
+    if (!sizing.ok) {
+      return NextResponse.json(
+        {
+          status: "error",
+          message: `Order value ₹${sizing.orderValue} exceeds allowed range [₹${sizing.minAmount}, ₹${sizing.maxAmount}].`,
+        },
+        { status: 400 },
+      );
+    }
+    quantity = sizing.quantity;
   }
 
   if (!tradingsymbol || !transaction_type || !Number.isInteger(quantity) || quantity <= 0) {

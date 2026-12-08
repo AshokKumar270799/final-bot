@@ -2,7 +2,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { withKiteRetry } from "./kiteAuth";
-import { getAvailableEquityBalance } from "./kiteBalance";
+import { calculateBoundedQuantity, getAvailableEquityBalance } from "./kiteBalance";
 import { isWithinEntryWindowIST } from "./kiteMonitor";
 import { isBullishRegimeConfirmed } from "./marketRegime";
 import { readSettings } from "./settingsStore";
@@ -166,8 +166,16 @@ export async function runBreakoutRetestCycle(): Promise<void> {
       }
 
       const entryPrice = curr.close;
-      const quantity = Math.max(1, Math.ceil(swing.tradeAmount / entryPrice));
-      const requiredWithBuffer = +(quantity * entryPrice * 1.002).toFixed(2);
+      const sizing = calculateBoundedQuantity(swing.tradeAmount, entryPrice);
+      if (!sizing.ok) {
+        console.warn(
+          `[BreakoutEngine] Skipping ${stock.tradingsymbol}: order value ₹${sizing.orderValue} outside [₹${sizing.minAmount}, ₹${sizing.maxAmount}].`,
+        );
+        continue;
+      }
+
+      const quantity = sizing.quantity;
+      const requiredWithBuffer = +(sizing.orderValue * 1.002).toFixed(2);
       if (remainingBalance < requiredWithBuffer) {
         console.warn(
           `[BreakoutEngine] Skipping ${stock.tradingsymbol}: insufficient balance (available ₹${remainingBalance.toFixed(2)}, required ₹${requiredWithBuffer.toFixed(2)}).`,
