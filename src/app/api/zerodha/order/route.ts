@@ -3,7 +3,7 @@ import { withKiteRetry } from "@/lib/kiteAuth";
 import { hasSufficientBalance } from "@/lib/kiteBalance";
 import { isWithinEntryWindowIST } from "@/lib/kiteMonitor";
 import { readSettings } from "@/lib/settingsStore";
-import { appendLocalTrade, updateLocalTradeStatus } from "@/lib/tradeStore";
+import { appendLocalTrade, getOpenBuySymbols, updateLocalTradeStatus } from "@/lib/tradeStore";
 
 type OrderRequestBody = {
   exchange?: "NSE" | "BSE" | "NFO" | "CDS" | "BCD" | "MCX";
@@ -72,6 +72,17 @@ export async function POST(request: Request) {
 
   try {
     if (transaction_type === "BUY") {
+      const openSymbols = await getOpenBuySymbols();
+      if (openSymbols.has(tradingsymbol)) {
+        return NextResponse.json(
+          {
+            status: "error",
+            message: `Open trade already exists for ${exchange}:${tradingsymbol}.`,
+          },
+          { status: 409 },
+        );
+      }
+
       let unitPrice = typeof body.price === "number" && body.price > 0 ? body.price : 0;
       if (unitPrice <= 0) {
         const key = `${exchange}:${tradingsymbol}`;

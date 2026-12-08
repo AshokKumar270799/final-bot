@@ -48,6 +48,15 @@ export async function readLocalTrades(): Promise<LocalTradeRecord[]> {
   }
 }
 
+export async function getOpenBuySymbols(): Promise<Set<string>> {
+  const trades = await readLocalTrades();
+  return new Set(
+    trades
+      .filter((t) => t.status === "PLACED" && t.transaction_type === "BUY")
+      .map((t) => t.tradingsymbol.toUpperCase()),
+  );
+}
+
 async function writeLocalTrades(records: LocalTradeRecord[]): Promise<void> {
   await mkdir(DATA_DIR, { recursive: true });
   const tempFile = `${TRADE_FILE}.${randomBytes(6).toString("hex")}.tmp`;

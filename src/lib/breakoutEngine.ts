@@ -86,7 +86,13 @@ export async function runBreakoutRetestCycle(): Promise<void> {
     return d === todayIst && t.status !== "CANCELLED";
   }).length;
 
-  let openTradesCount = trades.filter((t) => t.status === "PLACED").length;
+  const openTrades = trades.filter((t) => t.status === "PLACED");
+  let openTradesCount = openTrades.length;
+  const openSymbols = new Set(
+    openTrades
+      .filter((t) => t.transaction_type === "BUY")
+      .map((t) => t.tradingsymbol.toUpperCase()),
+  );
   let remainingBalance = await getAvailableEquityBalance();
 
   const to = new Date();
@@ -94,6 +100,10 @@ export async function runBreakoutRetestCycle(): Promise<void> {
 
   for (const stock of shortlist) {
     try {
+      if (openSymbols.has(stock.tradingsymbol.toUpperCase())) {
+        continue;
+      }
+
       const candles = await withKiteRetry((kc) =>
         kc.getHistoricalData(stock.instrument_token, "15minute", from, to),
       );
@@ -101,7 +111,13 @@ export async function runBreakoutRetestCycle(): Promise<void> {
 
       const prev = candles[candles.length - 2];
       const curr = candles[candles.length - 1];
-      const existing = states[stock.tradingsymbol];
+      let existing: BreakoutStateEntry | undefined = states[stock.tradingsymbol];
+
+      // Reset stale entered state once the previous trade is closed
+      if (existing?.entered) {
+        delete states[stock.tradingsymbol];
+        existing = undefined;
+      }
 
       // Step 2: Detect Breakout if not already tracking one
       if (!existing) {
@@ -192,6 +208,7 @@ export async function runBreakoutRetestCycle(): Promise<void> {
       });
 
       existing.entered = true;
+      openSymbols.add(stock.tradingsymbol.toUpperCase());
       dailyTradesCount += 1;
       openTradesCount += 1;
       remainingBalance = +(remainingBalance - requiredWithBuffer).toFixed(2);
