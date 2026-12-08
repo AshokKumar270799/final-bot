@@ -1,0 +1,15 @@
+{
+  "history": [
+    {
+      "regime": "Transitioning",
+      "benchmarkClose": 25930.8,
+      "ema21": 25976.02,
+      "ema50": 25909.22,
+      "ema21SlopePositive": false,
+      "adx": 29.02,
+      "breadthPercent": 65,
+      "evaluatedAt": "2026-12-08T10:00:00.963Z"
+    }
+  ],
+  "confirmedBullish": false
+}

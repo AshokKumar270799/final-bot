@@ -1,0 +1,328 @@
+{
+  "totalQualifiedAfterRsi": 45,
+  "buckets": {
+    "below_0_8": 32,
+    "0_8_to_1_0": 5,
+    "1_0_to_1_2": 2,
+    "1_2_to_1_3": 1,
+    "1_3_to_1_5": 1,
+    "above_1_5": 4
+  },
+  "stocks": [
+    {
+      "symbol": "MARINE",
+      "close": 466.75,
+      "rsi14": 60.83,
+      "relVolume": 2.22,
+      "avgTurnoverCr": 46.22
+    },
+    {
+      "symbol": "BECTORFOOD",
+      "close": 235.1,
+      "rsi14": 64.18,
+      "relVolume": 2.19,
+      "avgTurnoverCr": 24.28
+    },
+    {
+      "symbol": "TITAN",
+      "close": 4817,
+      "rsi14": 57.61,
+      "relVolume": 1.81,
+      "avgTurnoverCr": 532.36
+    },
+    {
+      "symbol": "HEROMOTOCO",
+      "close": 5549,
+      "rsi14": 55.25,
+      "relVolume": 1.63,
+      "avgTurnoverCr": 429.54
+    },
+    {
+      "symbol": "DRREDDY",
+      "close": 1446,
+      "rsi14": 67.77,
+      "relVolume": 1.33,
+      "avgTurnoverCr": 269.46
+    },
+    {
+      "symbol": "KOPRAN",
+      "close": 292.5,
+      "rsi14": 57.67,
+      "relVolume": 1.27,
+      "avgTurnoverCr": 39.19
+    },
+    {
+      "symbol": "NEULANDLAB",
+      "close": 21760,
+      "rsi14": 59.66,
+      "relVolume": 1.19,
+      "avgTurnoverCr": 109.64
+    },
+    {
+      "symbol": "LMW",
+      "close": 18468,
+      "rsi14": 65.92,
+      "relVolume": 1.17,
+      "avgTurnoverCr": 10.43
+    },
+    {
+      "symbol": "BAJFINANCE",
+      "close": 1083.3,
+      "rsi14": 53.17,
+      "relVolume": 0.99,
+      "avgTurnoverCr": 960.76
+    },
+    {
+      "symbol": "GRASIM",
+      "close": 3105.2,
+      "rsi14": 51.08,
+      "relVolume": 0.93,
+      "avgTurnoverCr": 255.7
+    },
+    {
+      "symbol": "TORNTPHARM",
+      "close": 4940.5,
+      "rsi14": 55.57,
+      "relVolume": 0.89,
+      "avgTurnoverCr": 210.91
+    },
+    {
+      "symbol": "PIDILITIND",
+      "close": 1575.6,
+      "rsi14": 52.65,
+      "relVolume": 0.88,
+      "avgTurnoverCr": 141.73
+    },
+    {
+      "symbol": "APOLLO",
+      "close": 441.5,
+      "rsi14": 52.89,
+      "relVolume": 0.87,
+      "avgTurnoverCr": 495.11
+    },
+    {
+      "symbol": "AUROPHARMA",
+      "close": 1895.2,
+      "rsi14": 64.02,
+      "relVolume": 0.79,
+      "avgTurnoverCr": 258.68
+    },
+    {
+      "symbol": "SUNPHARMA",
+      "close": 1918,
+      "rsi14": 57.03,
+      "relVolume": 0.75,
+      "avgTurnoverCr": 397.97
+    },
+    {
+      "symbol": "ASTERDM",
+      "close": 776.8,
+      "rsi14": 59.51,
+      "relVolume": 0.74,
+      "avgTurnoverCr": 88.03
+    },
+    {
+      "symbol": "SBIN",
+      "close": 1127.8,
+      "rsi14": 59.81,
+      "relVolume": 0.72,
+      "avgTurnoverCr": 1787.2
+    },
+    {
+      "symbol": "BHEL",
+      "close": 434.95,
+      "rsi14": 53.85,
+      "relVolume": 0.71,
+      "avgTurnoverCr": 340.4
+    },
+    {
+      "symbol": "GABRIEL",
+      "close": 1512.5,
+      "rsi14": 54.32,
+      "relVolume": 0.7,
+      "avgTurnoverCr": 117.84
+    },
+    {
+      "symbol": "TRENT",
+      "close": 3285,
+      "rsi14": 56.38,
+      "relVolume": 0.69,
+      "avgTurnoverCr": 317.96
+    },
+    {
+      "symbol": "KALYANKJIL",
+      "close": 704,
+      "rsi14": 63.2,
+      "relVolume": 0.69,
+      "avgTurnoverCr": 1229.04
+    },
+    {
+      "symbol": "BALKRISIND",
+      "close": 2351.9,
+      "rsi14": 55.21,
+      "relVolume": 0.68,
+      "avgTurnoverCr": 31.82
+    },
+    {
+      "symbol": "KOTAKBANK",
+      "close": 519.3,
+      "rsi14": 64.4,
+      "relVolume": 0.67,
+      "avgTurnoverCr": 883.87
+    },
+    {
+      "symbol": "MAFANG",
+      "close": 245,
+      "rsi14": 55.28,
+      "relVolume": 0.66,
+      "avgTurnoverCr": 19.33
+    },
+    {
+      "symbol": "GLAXO",
+      "close": 2960,
+      "rsi14": 67.12,
+      "relVolume": 0.65,
+      "avgTurnoverCr": 36.71
+    },
+    {
+      "symbol": "EICHERMOT",
+      "close": 8225.5,
+      "rsi14": 64.64,
+      "relVolume": 0.6,
+      "avgTurnoverCr": 548.09
+    },
+    {
+      "symbol": "JAYBARMARU",
+      "close": 132.17,
+      "rsi14": 59.93,
+      "relVolume": 0.59,
+      "avgTurnoverCr": 16.58
+    },
+    {
+      "symbol": "EIHOTEL",
+      "close": 345.45,
+      "rsi14": 61.07,
+      "relVolume": 0.58,
+      "avgTurnoverCr": 28.52
+    },
+    {
+      "symbol": "INDHOTEL",
+      "close": 902.15,
+      "rsi14": 59.72,
+      "relVolume": 0.57,
+      "avgTurnoverCr": 345.77
+    },
+    {
+      "symbol": "GRAPHITE",
+      "close": 825.6,
+      "rsi14": 61.45,
+      "relVolume": 0.56,
+      "avgTurnoverCr": 52.73
+    },
+    {
+      "symbol": "GMMPFAUDLR",
+      "close": 1486.3,
+      "rsi14": 63.99,
+      "relVolume": 0.55,
+      "avgTurnoverCr": 51.31
+    },
+    {
+      "symbol": "LICHSGFIN",
+      "close": 603.05,
+      "rsi14": 58.88,
+      "relVolume": 0.55,
+      "avgTurnoverCr": 221
+    },
+    {
+      "symbol": "DEEPAKFERT",
+      "close": 1519.9,
+      "rsi14": 67.8,
+      "relVolume": 0.53,
+      "avgTurnoverCr": 93.05
+    },
+    {
+      "symbol": "ABB",
+      "close": 7495,
+      "rsi14": 68.37,
+      "relVolume": 0.48,
+      "avgTurnoverCr": 225.78
+    },
+    {
+      "symbol": "CRAFTSMAN",
+      "close": 12533,
+      "rsi14": 69.7,
+      "relVolume": 0.48,
+      "avgTurnoverCr": 46.04
+    },
+    {
+      "symbol": "APOLLOHOSP",
+      "close": 9345,
+      "rsi14": 67.04,
+      "relVolume": 0.47,
+      "avgTurnoverCr": 437.09
+    },
+    {
+      "symbol": "AEGISLOG",
+      "close": 1406,
+      "rsi14": 66.63,
+      "relVolume": 0.42,
+      "avgTurnoverCr": 118.23
+    },
+    {
+      "symbol": "ANGELONE",
+      "close": 388.55,
+      "rsi14": 69.77,
+      "relVolume": 0.4,
+      "avgTurnoverCr": 504.29
+    },
+    {
+      "symbol": "FEDERALBNK",
+      "close": 357.3,
+      "rsi14": 51.63,
+      "relVolume": 0.39,
+      "avgTurnoverCr": 300.24
+    },
+    {
+      "symbol": "BALRAMCHIN",
+      "close": 678,
+      "rsi14": 54.1,
+      "relVolume": 0.37,
+      "avgTurnoverCr": 82.73
+    },
+    {
+      "symbol": "THOMASCOOK",
+      "close": 137.99,
+      "rsi14": 66.4,
+      "relVolume": 0.36,
+      "avgTurnoverCr": 154.91
+    },
+    {
+      "symbol": "GLAND",
+      "close": 3425,
+      "rsi14": 60.13,
+      "relVolume": 0.25,
+      "avgTurnoverCr": 123.71
+    },
+    {
+      "symbol": "ALEMBICLTD",
+      "close": 107.1,
+      "rsi14": 54,
+      "relVolume": 0.2,
+      "avgTurnoverCr": 29.24
+    },
+    {
+      "symbol": "DHAMPURSUG",
+      "close": 198,
+      "rsi14": 63.45,
+      "relVolume": 0.13,
+      "avgTurnoverCr": 71.23
+    },
+    {
+      "symbol": "HINDOILEXP",
+      "close": 224.7,
+      "rsi14": 64,
+      "relVolume": 0.12,
+      "avgTurnoverCr": 62.56
+    }
+  ]
+}

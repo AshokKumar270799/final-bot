@@ -1,1 +1,46 @@
-[]
+[
+  {
+    "tradingsymbol": "MARINE",
+    "instrument_token": 339969,
+    "close": 466.75,
+    "resistance20d": 474.3,
+    "score": 75.23,
+    "rsi14": 60.83,
+    "relVolume": 2.22,
+    "avgTurnoverCr": 46.22,
+    "scannedAt": "2026-12-08T14:36:10.857Z"
+  },
+  {
+    "tradingsymbol": "TITAN",
+    "instrument_token": 897537,
+    "close": 4817,
+    "resistance20d": 5056.6,
+    "score": 45.81,
+    "rsi14": 57.61,
+    "relVolume": 1.81,
+    "avgTurnoverCr": 532.36,
+    "scannedAt": "2026-12-08T14:38:49.914Z"
+  },
+  {
+    "tradingsymbol": "BECTORFOOD",
+    "instrument_token": 416769,
+    "close": 235.1,
+    "resistance20d": 248.5,
+    "score": 39.3,
+    "rsi14": 64.18,
+    "relVolume": 2.19,
+    "avgTurnoverCr": 24.28,
+    "scannedAt": "2026-12-08T14:36:34.954Z"
+  },
+  {
+    "tradingsymbol": "HEROMOTOCO",
+    "instrument_token": 345089,
+    "close": 5549,
+    "resistance20d": 5848,
+    "score": 38.92,
+    "rsi14": 55.25,
+    "relVolume": 1.63,
+    "avgTurnoverCr": 429.54,
+    "scannedAt": "2026-12-08T14:36:12.878Z"
+  }
+]

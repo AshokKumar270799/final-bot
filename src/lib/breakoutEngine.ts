@@ -107,10 +107,11 @@ export async function runBreakoutRetestCycle(): Promise<void> {
       const candles = await withKiteRetry((kc) =>
         kc.getHistoricalData(stock.instrument_token, "15minute", from, to),
       );
-      if (candles.length < 3) continue;
+      if (candles.length < 4) continue;
 
-      const prev = candles[candles.length - 2];
-      const curr = candles[candles.length - 1];
+      // Use completed 15-minute candles only (exclude the currently forming last candle)
+      const prev = candles[candles.length - 3];
+      const curr = candles[candles.length - 2];
       let existing: BreakoutStateEntry | undefined = states[stock.tradingsymbol];
 
       // Reset stale entered state once the previous trade is closed

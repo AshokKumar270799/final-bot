@@ -2,11 +2,8 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import {
-  calculateADX,
-  calculateATR,
   calculateEMA,
   calculateRSI,
-  resampleDailyToWeekly,
   type Candle,
 } from "./indicators";
 import { withKiteRetry } from "./kiteAuth";
@@ -22,8 +19,6 @@ export type ShortlistedStock = {
   resistance20d: number;
   score: number;
   rsi14: number;
-  adx14: number;
-  atrPercent: number;
   relVolume: number;
   avgTurnoverCr: number;
   scannedAt: string;
@@ -99,10 +94,10 @@ function scoreStock(params: {
 }
 
 /**
- * Scans NIFTY 500 daily & weekly candles (rate-limited ~3 req/sec) and
- * persists the Top 20 stocks with ranking score >= 85 to data/shortlist.json.
+ * Scans NIFTY 500 daily candles (rate-limited ~3 req/sec), ranks eligible
+ * stocks by weighted score, and persists the Top 20 to data/shortlist.json.
  */
-export async function runPreMarketScanner(minScore = 85): Promise<ShortlistedStock[]> {
+export async function runPreMarketScanner(): Promise<ShortlistedStock[]> {
   const universe = await getNifty500Universe();
   const restricted = await getRestrictedCorporateEventSymbols();
   const candidates: ShortlistedStock[] = [];
@@ -156,41 +151,15 @@ export async function runPreMarketScanner(minScore = 85): Promise<ShortlistedSto
       const ema200 = ema200Arr[lastIdx];
       if (!(close > ema20 && ema20 > ema50 && ema50 > ema200)) continue;
 
-      // Filter 6 & 7: Weekly Close > EMA20 and positive Weekly EMA20 slope
-      const weekly = resampleDailyToWeekly(daily);
-      if (weekly.length < 22) continue;
-      const weeklyCloses = weekly.map((c) => c.close);
-      const weeklyEma20 = calculateEMA(weeklyCloses, 20);
-      const wIdx = weekly.length - 1;
-      if (
-        !(
-          weeklyCloses[wIdx] > weeklyEma20[wIdx] &&
-          weeklyEma20[wIdx] > weeklyEma20[wIdx - 1]
-        )
-      ) {
-        continue;
-      }
-
-      // Filter 8: Daily RSI(14) 50-70
+      // Filter 3: Daily RSI(14) 50-70
       const rsiArr = calculateRSI(closes, 14);
       const rsi14 = rsiArr[lastIdx];
       if (Number.isNaN(rsi14) || rsi14 < 50 || rsi14 > 70) continue;
 
-      // Filter 9: Daily ADX(14) > 20
-      const adxArr = calculateADX(daily, 14);
-      const adx14 = adxArr[lastIdx];
-      if (Number.isNaN(adx14) || adx14 <= 20) continue;
-
-      // Filter 10: Relative volume >= 1.5x
+      // Filter 4: Relative volume >= 1.5x
       const avgVol20 = last20.reduce((sum, c) => sum + c.volume, 0) / last20.length;
       const relVolume = avgVol20 > 0 ? daily[lastIdx].volume / avgVol20 : 0;
       if (relVolume < 1.5) continue;
-
-      // Filter 11: ATR percentage 1.5% - 5%
-      const atrArr = calculateATR(daily, 14);
-      const atr14 = atrArr[lastIdx];
-      const atrPercent = close > 0 ? (atr14 / close) * 100 : 0;
-      if (Number.isNaN(atrPercent) || atrPercent < 1.5 || atrPercent > 5) continue;
 
       // Resistance = Highest high of previous 20 completed daily candles
       const resistance20d = Math.max(...last20.map((c) => c.high));
@@ -206,21 +175,17 @@ export async function runPreMarketScanner(minScore = 85): Promise<ShortlistedSto
         avgTurnoverCr,
       });
 
-      if (score >= minScore) {
-        candidates.push({
-          tradingsymbol: inst.tradingsymbol,
-          instrument_token: inst.instrument_token,
-          close: +close.toFixed(2),
-          resistance20d: +resistance20d.toFixed(2),
-          score,
-          rsi14: +rsi14.toFixed(2),
-          adx14: +adx14.toFixed(2),
-          atrPercent: +atrPercent.toFixed(2),
-          relVolume: +relVolume.toFixed(2),
-          avgTurnoverCr: +avgTurnoverCr.toFixed(2),
-          scannedAt: new Date().toISOString(),
-        });
-      }
+      candidates.push({
+        tradingsymbol: inst.tradingsymbol,
+        instrument_token: inst.instrument_token,
+        close: +close.toFixed(2),
+        resistance20d: +resistance20d.toFixed(2),
+        score,
+        rsi14: +rsi14.toFixed(2),
+        relVolume: +relVolume.toFixed(2),
+        avgTurnoverCr: +avgTurnoverCr.toFixed(2),
+        scannedAt: new Date().toISOString(),
+      });
     } catch {
       // Skip individual symbol errors
     }
@@ -228,6 +193,6 @@ export async function runPreMarketScanner(minScore = 85): Promise<ShortlistedSto
 
   const top20 = candidates.sort((a, b) => b.score - a.score).slice(0, 20);
   await writeShortlist(top20);
-  console.log(`[StockScanner] Shortlisted ${top20.length} stocks (score >= ${minScore}).`);
+  console.log(`[StockScanner] Shortlisted ${top20.length} stocks.`);
   return top20;
 }
