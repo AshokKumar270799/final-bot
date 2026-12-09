@@ -1,0 +1,10 @@
+steps:
+  - name: node:24
+    id: install
+    entrypoint: npm
+    args: [ci]
+
+  - name: node:24
+    id: build
+    entrypoint: npm
+    args: [run, build]
