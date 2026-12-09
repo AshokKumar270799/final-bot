@@ -2,13 +2,13 @@
   "summary": {
     "testDays": 100,
     "uniqueShortlistedStocks": 291,
-    "totalClosedTrades": 66,
+    "totalClosedTrades": 71,
     "openAtEnd": 2,
-    "wins": 20,
-    "losses": 46,
-    "winRatePct": 30.3,
-    "netPnl": 2832.19,
-    "profitFactor": 1.3
+    "wins": 21,
+    "losses": 50,
+    "winRatePct": 29.58,
+    "netPnl": 2631.13,
+    "profitFactor": 1.26
   },
   "closedTrades": [
     {
@@ -96,6 +96,18 @@
       "pnl": -204.32
     },
     {
+      "symbol": "THELEELA",
+      "entryDate": "2026-08-03",
+      "entryPrice": 514,
+      "quantity": 20,
+      "slPrice": 503.72,
+      "tpPrice": 544.84,
+      "exitDate": "2026-08-04",
+      "exitPrice": 503.72,
+      "exitReason": "SL",
+      "pnl": -205.6
+    },
+    {
       "symbol": "BLUEJET",
       "entryDate": "2026-08-03",
       "entryPrice": 634.4,
@@ -118,6 +130,30 @@
       "exitPrice": 493.8,
       "exitReason": "TP",
       "pnl": 614.9
+    },
+    {
+      "symbol": "GAEL",
+      "entryDate": "2026-08-03",
+      "entryPrice": 177.2,
+      "quantity": 57,
+      "slPrice": 173.66,
+      "tpPrice": 187.83,
+      "exitDate": "2026-08-05",
+      "exitPrice": 173.66,
+      "exitReason": "SL",
+      "pnl": -201.78
+    },
+    {
+      "symbol": "ASTERDM",
+      "entryDate": "2026-08-06",
+      "entryPrice": 860.15,
+      "quantity": 12,
+      "slPrice": 842.95,
+      "tpPrice": 911.76,
+      "exitDate": "2026-08-07",
+      "exitPrice": 842.95,
+      "exitReason": "SL",
+      "pnl": -206.4
     },
     {
       "symbol": "PNBHOUSING",
@@ -672,6 +708,18 @@
       "pnl": 622.02
     },
     {
+      "symbol": "ASAHIINDIA",
+      "entryDate": "2026-11-06",
+      "entryPrice": 1035.25,
+      "quantity": 10,
+      "slPrice": 1014.54,
+      "tpPrice": 1097.37,
+      "exitDate": "2026-11-11",
+      "exitPrice": 1097.37,
+      "exitReason": "TP",
+      "pnl": 621.2
+    },
+    {
       "symbol": "KOTAKBANK",
       "entryDate": "2026-10-30",
       "entryPrice": 461.5,
@@ -742,6 +790,18 @@
       "exitPrice": 1435.7,
       "exitReason": "SL",
       "pnl": -205.1
+    },
+    {
+      "symbol": "LODHA",
+      "entryDate": "2026-11-30",
+      "entryPrice": 1303,
+      "quantity": 8,
+      "slPrice": 1276.94,
+      "tpPrice": 1381.18,
+      "exitDate": "2026-12-01",
+      "exitPrice": 1276.94,
+      "exitReason": "SL",
+      "pnl": -208.48
     },
     {
       "symbol": "IGIL",

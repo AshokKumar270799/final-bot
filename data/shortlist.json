@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "tradingsymbol": "PWL",
+    "instrument_token": 194489089,
+    "close": 147.16,
+    "resistance20d": 149,
+    "score": 68.15,
+    "rsi14": 66.22,
+    "relVolume": 2.1,
+    "avgTurnoverCr": 151.28,
+    "scannedAt": "2026-12-09T05:50:22.005Z"
+  }
+]

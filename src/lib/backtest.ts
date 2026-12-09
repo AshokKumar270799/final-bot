@@ -99,10 +99,18 @@ async function fetch15mCandles100Days(token: number, to: Date): Promise<Candle[]
   return all;
 }
 
-export async function run100DayBacktest() {
+export async function run100DayBacktest(overrides?: {
+  maxDailyTrades?: number;
+  maxOpenTrades?: number;
+}) {
   const universe = await getNifty500Universe();
   const restricted = await getRestrictedCorporateEventSymbols();
-  const { swing } = await readSettings();
+  const { swing: baseSwing } = await readSettings();
+  const swing = {
+    ...baseSwing,
+    ...(overrides?.maxDailyTrades !== undefined ? { maxDailyTrades: overrides.maxDailyTrades } : {}),
+    ...(overrides?.maxOpenTrades !== undefined ? { maxOpenTrades: overrides.maxOpenTrades } : {}),
+  };
 
   const to = new Date();
   const from = new Date(to.getTime() - 520 * 24 * 60 * 60 * 1000); // ~350+ trading days

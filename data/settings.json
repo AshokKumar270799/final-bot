@@ -3,7 +3,7 @@
     "slPercent": 2,
     "tpPercent": 6,
     "tradeAmount": 10000,
-    "maxDailyTrades": 5,
-    "maxOpenTrades": 3
+    "maxDailyTrades": 10,
+    "maxOpenTrades": 10
   }
 }
