@@ -132,8 +132,8 @@ export async function runPreMarketScanner(): Promise<ShortlistedStock[]> {
       const lastIdx = daily.length - 1;
       const close = closes[lastIdx];
 
-      // Filter 2: Minimum stock price ₹100
-      if (close < 100) continue;
+      // Filter 1: Stock price between ₹50 and ₹2,000
+      if (close < 50 || close > 2000) continue;
 
       // Filter 3 & 4: Average daily turnover >= ₹10 crore over 20 sessions
       const last20 = daily.slice(-20);
