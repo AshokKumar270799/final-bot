@@ -57,6 +57,29 @@ export async function getOpenBuySymbols(): Promise<Set<string>> {
   );
 }
 
+export async function isPreviousRoundSlotOpen(): Promise<{
+  blocked: boolean;
+  nextTradeNumber: number;
+  blockingTradeNumber?: number;
+}> {
+  const trades = await readLocalTrades();
+  const nextTradeNumber =
+    trades.reduce((max, item) => Math.max(max, item.trade_number ?? 0), 0) + 1;
+
+  if (nextTradeNumber <= 10) {
+    return { blocked: false, nextTradeNumber };
+  }
+
+  const targetNumber = nextTradeNumber - 10;
+  const isBlockingOpen = trades.some(
+    (t) => t.trade_number === targetNumber && t.status === "PLACED",
+  );
+
+  return isBlockingOpen
+    ? { blocked: true, nextTradeNumber, blockingTradeNumber: targetNumber }
+    : { blocked: false, nextTradeNumber };
+}
+
 async function writeLocalTrades(records: LocalTradeRecord[]): Promise<void> {
   await mkdir(DATA_DIR, { recursive: true });
   const tempFile = `${TRADE_FILE}.${randomBytes(6).toString("hex")}.tmp`;

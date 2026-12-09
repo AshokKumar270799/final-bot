@@ -3,7 +3,12 @@ import { withKiteRetry } from "@/lib/kiteAuth";
 import { calculateBoundedQuantity, hasSufficientBalance } from "@/lib/kiteBalance";
 import { isWithinEntryWindowIST } from "@/lib/kiteMonitor";
 import { readSettings } from "@/lib/settingsStore";
-import { appendLocalTrade, getOpenBuySymbols, updateLocalTradeStatus } from "@/lib/tradeStore";
+import {
+  appendLocalTrade,
+  getOpenBuySymbols,
+  isPreviousRoundSlotOpen,
+  updateLocalTradeStatus,
+} from "@/lib/tradeStore";
 
 type OrderRequestBody = {
   exchange?: "NSE" | "BSE" | "NFO" | "CDS" | "BCD" | "MCX";
@@ -88,6 +93,17 @@ export async function POST(request: Request) {
           {
             status: "error",
             message: `Open trade already exists for ${exchange}:${tradingsymbol}.`,
+          },
+          { status: 409 },
+        );
+      }
+
+      const slotCheck = await isPreviousRoundSlotOpen();
+      if (slotCheck.blocked) {
+        return NextResponse.json(
+          {
+            status: "error",
+            message: `Cannot place Trade #${slotCheck.nextTradeNumber} while Trade #${slotCheck.blockingTradeNumber} is still open.`,
           },
           { status: 409 },
         );

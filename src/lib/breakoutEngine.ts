@@ -7,7 +7,7 @@ import { isWithinEntryWindowIST } from "./kiteMonitor";
 import { isBullishRegimeConfirmed } from "./marketRegime";
 import { readSettings } from "./settingsStore";
 import { readShortlist } from "./stockScanner";
-import { appendLocalTrade, readLocalTrades } from "./tradeStore";
+import { appendLocalTrade, isPreviousRoundSlotOpen, readLocalTrades } from "./tradeStore";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const BREAKOUT_STATE_FILE = path.join(DATA_DIR, "breakout-state.json");
@@ -164,6 +164,14 @@ export async function runBreakoutRetestCycle(): Promise<void> {
       }
       if (dailyTradesCount >= swing.maxDailyTrades || openTradesCount >= swing.maxOpenTrades) {
         continue;
+      }
+
+      const slotCheck = await isPreviousRoundSlotOpen();
+      if (slotCheck.blocked) {
+        console.warn(
+          `[BreakoutEngine] Skipping ${stock.tradingsymbol}: Trade #${slotCheck.nextTradeNumber} blocked while Trade #${slotCheck.blockingTradeNumber} is still open.`,
+        );
+        break;
       }
 
       const entryPrice = curr.close;
