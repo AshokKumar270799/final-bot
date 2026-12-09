@@ -1,6 +1,8 @@
 import cron from "node-cron";
 import { withKiteRetry } from "./kiteAuth";
 import { countTradingDaysBetween, isTradingDayIST } from "./marketCalendar";
+import { recordPlrsTradeOutcome } from "./plrsEngine";
+import { readSettings } from "./settingsStore";
 import { closeLocalTrade, readLocalTrades, type LocalTradeRecord } from "./tradeStore";
 
 let isScheduled = false;
@@ -147,6 +149,16 @@ export async function runPositionMonitorTick(): Promise<void> {
           pnl,
           exit_reason: exitReason,
           exit_order_id: exitOrder.order_id,
+        });
+
+        const { swing } = await readSettings();
+        const laneAmount = trade.lane_amount ?? swing.tradeAmount;
+        await recordPlrsTradeOutcome({
+          tradeNumber: trade.trade_number,
+          laneAmount,
+          totalDeployed: trade.final_allocation ?? laneAmount,
+          pnl,
+          baseCapital: swing.tradeAmount,
         });
 
         console.log(

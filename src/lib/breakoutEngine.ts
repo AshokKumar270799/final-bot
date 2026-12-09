@@ -5,6 +5,7 @@ import { withKiteRetry } from "./kiteAuth";
 import { calculateBoundedQuantity, getAvailableEquityBalance } from "./kiteBalance";
 import { isWithinEntryWindowIST } from "./kiteMonitor";
 import { isBullishRegimeConfirmed } from "./marketRegime";
+import { getPlrsAllocation } from "./plrsEngine";
 import { readSettings } from "./settingsStore";
 import { readShortlist } from "./stockScanner";
 import { appendLocalTrade, isPreviousRoundSlotOpen, readLocalTrades } from "./tradeStore";
@@ -175,7 +176,8 @@ export async function runBreakoutRetestCycle(): Promise<void> {
       }
 
       const entryPrice = curr.close;
-      const sizing = calculateBoundedQuantity(swing.tradeAmount, entryPrice);
+      const plrs = await getPlrsAllocation(slotCheck.nextTradeNumber, swing.tradeAmount);
+      const sizing = calculateBoundedQuantity(plrs.finalAllocation, entryPrice);
       if (!sizing.ok) {
         console.warn(
           `[BreakoutEngine] Skipping ${stock.tradingsymbol}: order value ₹${sizing.orderValue} outside [₹${sizing.minAmount}, ₹${sizing.maxAmount}].`,
@@ -220,6 +222,8 @@ export async function runBreakoutRetestCycle(): Promise<void> {
         price: entryPrice,
         sl_price: slPrice,
         tp_price: tpPrice,
+        lane_amount: plrs.laneAmount,
+        final_allocation: plrs.finalAllocation,
         status: "PLACED",
         created_at: new Date().toISOString(),
       });

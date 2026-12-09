@@ -19,6 +19,8 @@ export type LocalTradeRecord = {
   trigger_price?: number;
   sl_price?: number;
   tp_price?: number;
+  lane_amount?: number;
+  final_allocation?: number;
   close_price?: number;
   closed_amount?: number;
   pnl?: number;
