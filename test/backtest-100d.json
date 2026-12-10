@@ -2,13 +2,13 @@
   "summary": {
     "testDays": 100,
     "uniqueShortlistedStocks": 291,
-    "totalClosedTrades": 71,
-    "openAtEnd": 2,
-    "wins": 21,
-    "losses": 50,
-    "winRatePct": 29.58,
-    "netPnl": 2631.13,
-    "profitFactor": 1.26
+    "totalClosedTrades": 75,
+    "openAtEnd": 3,
+    "wins": 22,
+    "losses": 53,
+    "winRatePct": 29.33,
+    "netPnl": 4700.03,
+    "profitFactor": 1.3
   },
   "closedTrades": [
     {
@@ -84,18 +84,6 @@
       "pnl": -203.11
     },
     {
-      "symbol": "RKFORGE",
-      "entryDate": "2026-07-28",
-      "entryPrice": 638.5,
-      "quantity": 16,
-      "slPrice": 625.73,
-      "tpPrice": 676.81,
-      "exitDate": "2026-07-30",
-      "exitPrice": 625.73,
-      "exitReason": "SL",
-      "pnl": -204.32
-    },
-    {
       "symbol": "THELEELA",
       "entryDate": "2026-08-03",
       "entryPrice": 514,
@@ -132,6 +120,18 @@
       "pnl": 614.9
     },
     {
+      "symbol": "CAMS",
+      "entryDate": "2026-08-04",
+      "entryPrice": 824.8,
+      "quantity": 14,
+      "slPrice": 808.3,
+      "tpPrice": 874.29,
+      "exitDate": "2026-08-05",
+      "exitPrice": 808.3,
+      "exitReason": "SL",
+      "pnl": -231
+    },
+    {
       "symbol": "GAEL",
       "entryDate": "2026-08-03",
       "entryPrice": 177.2,
@@ -144,28 +144,16 @@
       "pnl": -201.78
     },
     {
-      "symbol": "ASTERDM",
-      "entryDate": "2026-08-06",
-      "entryPrice": 860.15,
-      "quantity": 12,
-      "slPrice": 842.95,
-      "tpPrice": 911.76,
-      "exitDate": "2026-08-07",
-      "exitPrice": 842.95,
-      "exitReason": "SL",
-      "pnl": -206.4
-    },
-    {
       "symbol": "PNBHOUSING",
       "entryDate": "2026-08-06",
       "entryPrice": 1154.9,
-      "quantity": 9,
+      "quantity": 10,
       "slPrice": 1131.8,
       "tpPrice": 1224.19,
       "exitDate": "2026-08-07",
       "exitPrice": 1131.8,
       "exitReason": "SL",
-      "pnl": -207.9
+      "pnl": -231
     },
     {
       "symbol": "JAMNAAUTO",
@@ -183,13 +171,13 @@
       "symbol": "SAILIFE",
       "entryDate": "2026-08-10",
       "entryPrice": 1463.7,
-      "quantity": 7,
+      "quantity": 8,
       "slPrice": 1434.43,
       "tpPrice": 1551.52,
       "exitDate": "2026-08-11",
       "exitPrice": 1434.43,
       "exitReason": "SL",
-      "pnl": -204.89
+      "pnl": -234.16
     },
     {
       "symbol": "BELRISE",
@@ -204,16 +192,16 @@
       "pnl": 613.2
     },
     {
-      "symbol": "KAJARIACER",
-      "entryDate": "2026-08-13",
-      "entryPrice": 1262.2,
-      "quantity": 8,
-      "slPrice": 1236.96,
-      "tpPrice": 1337.93,
+      "symbol": "AUROPHARMA",
+      "entryDate": "2026-08-10",
+      "entryPrice": 1665.7,
+      "quantity": 7,
+      "slPrice": 1632.39,
+      "tpPrice": 1765.64,
       "exitDate": "2026-08-14",
-      "exitPrice": 1236.96,
+      "exitPrice": 1632.39,
       "exitReason": "SL",
-      "pnl": -201.92
+      "pnl": -233.17
     },
     {
       "symbol": "ENTERO",
@@ -231,13 +219,13 @@
       "symbol": "KMEW",
       "entryDate": "2026-08-17",
       "entryPrice": 565,
-      "quantity": 18,
+      "quantity": 21,
       "slPrice": 553.7,
       "tpPrice": 598.9,
       "exitDate": "2026-08-18",
       "exitPrice": 553.7,
       "exitReason": "SL",
-      "pnl": -203.4
+      "pnl": -237.3
     },
     {
       "symbol": "WELSPUNLIV",
@@ -255,121 +243,97 @@
       "symbol": "ANANTRAJ",
       "entryDate": "2026-08-20",
       "entryPrice": 644.35,
-      "quantity": 16,
+      "quantity": 18,
       "slPrice": 631.46,
       "tpPrice": 683.01,
       "exitDate": "2026-08-21",
       "exitPrice": 631.46,
       "exitReason": "SL",
-      "pnl": -206.24
+      "pnl": -232.02
     },
     {
       "symbol": "EDELWEISS",
       "entryDate": "2026-08-21",
       "entryPrice": 131.09,
-      "quantity": 77,
+      "quantity": 110,
       "slPrice": 128.47,
       "tpPrice": 138.96,
       "exitDate": "2026-08-24",
       "exitPrice": 128.47,
       "exitReason": "SL",
-      "pnl": -201.74
+      "pnl": -288.2
     },
     {
       "symbol": "HINDZINC",
       "entryDate": "2026-08-24",
       "entryPrice": 608.7,
-      "quantity": 17,
+      "quantity": 24,
       "slPrice": 596.53,
       "tpPrice": 645.22,
       "exitDate": "2026-08-25",
       "exitPrice": 596.53,
       "exitReason": "SL",
-      "pnl": -206.89
+      "pnl": -292.08
     },
     {
       "symbol": "GENUSPOWER",
       "entryDate": "2026-08-21",
       "entryPrice": 341.4,
-      "quantity": 30,
+      "quantity": 34,
       "slPrice": 334.57,
       "tpPrice": 361.88,
       "exitDate": "2026-08-25",
       "exitPrice": 334.57,
       "exitReason": "SL",
-      "pnl": -204.9
-    },
-    {
-      "symbol": "YATHARTH",
-      "entryDate": "2026-08-26",
-      "entryPrice": 945.7,
-      "quantity": 11,
-      "slPrice": 926.79,
-      "tpPrice": 1002.44,
-      "exitDate": "2026-08-28",
-      "exitPrice": 1002.44,
-      "exitReason": "TP",
-      "pnl": 624.14
+      "pnl": -232.22
     },
     {
       "symbol": "THELEELA",
       "entryDate": "2026-08-21",
       "entryPrice": 546.3,
-      "quantity": 19,
+      "quantity": 21,
       "slPrice": 535.37,
       "tpPrice": 579.08,
       "exitDate": "2026-08-31",
       "exitPrice": 579.08,
       "exitReason": "TP",
-      "pnl": 622.82
+      "pnl": 688.38
     },
     {
       "symbol": "IFCI",
       "entryDate": "2026-08-28",
       "entryPrice": 88.95,
-      "quantity": 113,
+      "quantity": 162,
       "slPrice": 87.17,
       "tpPrice": 94.29,
       "exitDate": "2026-09-01",
       "exitPrice": 87.17,
       "exitReason": "SL",
-      "pnl": -201.14
+      "pnl": -288.36
     },
     {
       "symbol": "SUVEN",
       "entryDate": "2026-09-01",
       "entryPrice": 395.45,
-      "quantity": 26,
+      "quantity": 37,
       "slPrice": 387.54,
       "tpPrice": 419.18,
       "exitDate": "2026-09-02",
       "exitPrice": 387.54,
       "exitReason": "SL",
-      "pnl": -205.66
+      "pnl": -292.67
     },
     {
       "symbol": "NIACL",
       "entryDate": "2026-09-04",
       "entryPrice": 204.39,
-      "quantity": 49,
+      "quantity": 56,
       "slPrice": 200.3,
       "tpPrice": 216.65,
       "exitDate": "2026-09-07",
       "exitPrice": 216.65,
       "exitReason": "TP",
-      "pnl": 600.74
-    },
-    {
-      "symbol": "ANTHEM",
-      "entryDate": "2026-09-02",
-      "entryPrice": 944.3,
-      "quantity": 11,
-      "slPrice": 925.41,
-      "tpPrice": 1000.96,
-      "exitDate": "2026-09-08",
-      "exitPrice": 925.41,
-      "exitReason": "SL",
-      "pnl": -207.79
+      "pnl": 686.56
     },
     {
       "symbol": "EDELWEISS",
@@ -387,85 +351,97 @@
       "symbol": "PPLPHARMA",
       "entryDate": "2026-09-08",
       "entryPrice": 228.84,
-      "quantity": 44,
+      "quantity": 50,
       "slPrice": 224.26,
       "tpPrice": 242.57,
       "exitDate": "2026-09-09",
       "exitPrice": 224.26,
       "exitReason": "SL",
-      "pnl": -201.52
+      "pnl": -229
     },
     {
       "symbol": "RAIN",
       "entryDate": "2026-09-09",
       "entryPrice": 224.18,
-      "quantity": 45,
+      "quantity": 65,
       "slPrice": 219.7,
       "tpPrice": 237.63,
       "exitDate": "2026-09-10",
       "exitPrice": 219.7,
       "exitReason": "SL",
-      "pnl": -201.6
+      "pnl": -291.2
     },
     {
       "symbol": "SPLPETRO",
       "entryDate": "2026-09-07",
       "entryPrice": 791.85,
-      "quantity": 13,
+      "quantity": 19,
       "slPrice": 776.01,
       "tpPrice": 839.36,
       "exitDate": "2026-09-10",
       "exitPrice": 839.36,
       "exitReason": "TP",
-      "pnl": 617.63
+      "pnl": 902.69
     },
     {
       "symbol": "PCBL",
       "entryDate": "2026-09-09",
       "entryPrice": 337.2,
-      "quantity": 30,
+      "quantity": 58,
       "slPrice": 330.46,
       "tpPrice": 357.43,
       "exitDate": "2026-09-11",
       "exitPrice": 330.46,
       "exitReason": "SL",
-      "pnl": -202.2
+      "pnl": -390.92
     },
     {
-      "symbol": "GRANULES",
+      "symbol": "ABSLAMC",
       "entryDate": "2026-09-11",
-      "entryPrice": 909.25,
-      "quantity": 11,
-      "slPrice": 891.06,
-      "tpPrice": 963.81,
+      "entryPrice": 1102.3,
+      "quantity": 18,
+      "slPrice": 1080.25,
+      "tpPrice": 1168.44,
       "exitDate": "2026-09-15",
-      "exitPrice": 891.06,
+      "exitPrice": 1080.25,
       "exitReason": "SL",
-      "pnl": -200.09
+      "pnl": -396.9
     },
     {
       "symbol": "AEGISVOPAK",
       "entryDate": "2026-09-15",
       "entryPrice": 302.75,
-      "quantity": 34,
+      "quantity": 65,
       "slPrice": 296.69,
       "tpPrice": 320.92,
       "exitDate": "2026-09-16",
       "exitPrice": 296.69,
       "exitReason": "SL",
-      "pnl": -206.04
+      "pnl": -393.9
+    },
+    {
+      "symbol": "GRANULES",
+      "entryDate": "2026-09-08",
+      "entryPrice": 884.7,
+      "quantity": 17,
+      "slPrice": 867.01,
+      "tpPrice": 937.78,
+      "exitDate": "2026-09-16",
+      "exitPrice": 867.01,
+      "exitReason": "SL",
+      "pnl": -300.73
     },
     {
       "symbol": "ABDL",
       "entryDate": "2026-09-16",
       "entryPrice": 652.65,
-      "quantity": 16,
+      "quantity": 30,
       "slPrice": 639.6,
       "tpPrice": 691.81,
       "exitDate": "2026-09-17",
       "exitPrice": 639.6,
       "exitReason": "SL",
-      "pnl": -208.8
+      "pnl": -391.5
     },
     {
       "symbol": "PFOCUS",
@@ -495,61 +471,97 @@
       "symbol": "BELRISE",
       "entryDate": "2026-09-23",
       "entryPrice": 249.3,
-      "quantity": 41,
+      "quantity": 78,
       "slPrice": 244.31,
       "tpPrice": 264.26,
       "exitDate": "2026-09-24",
       "exitPrice": 244.31,
       "exitReason": "SL",
-      "pnl": -204.59
+      "pnl": -389.22
     },
     {
       "symbol": "TI",
       "entryDate": "2026-09-23",
       "entryPrice": 598.95,
-      "quantity": 17,
+      "quantity": 25,
       "slPrice": 586.97,
       "tpPrice": 634.89,
       "exitDate": "2026-09-24",
       "exitPrice": 586.97,
       "exitReason": "SL",
-      "pnl": -203.66
+      "pnl": -299.5
+    },
+    {
+      "symbol": "E2E",
+      "entryDate": "2026-09-24",
+      "entryPrice": 657,
+      "quantity": 30,
+      "slPrice": 643.86,
+      "tpPrice": 696.42,
+      "exitDate": "2026-09-25",
+      "exitPrice": 643.86,
+      "exitReason": "SL",
+      "pnl": -394.2
+    },
+    {
+      "symbol": "PGIL",
+      "entryDate": "2026-09-24",
+      "entryPrice": 1313.9,
+      "quantity": 9,
+      "slPrice": 1287.62,
+      "tpPrice": 1392.73,
+      "exitDate": "2026-09-25",
+      "exitPrice": 1287.62,
+      "exitReason": "SL",
+      "pnl": -236.52
     },
     {
       "symbol": "LLOYDSENGG",
       "entryDate": "2026-09-25",
       "entryPrice": 93.84,
-      "quantity": 107,
+      "quantity": 290,
       "slPrice": 91.96,
       "tpPrice": 99.47,
       "exitDate": "2026-09-29",
       "exitPrice": 99.47,
       "exitReason": "TP",
-      "pnl": 602.41
+      "pnl": 1632.7
     },
     {
       "symbol": "CUPID",
       "entryDate": "2026-10-01",
       "entryPrice": 312.8,
-      "quantity": 32,
+      "quantity": 87,
       "slPrice": 306.54,
       "tpPrice": 331.57,
       "exitDate": "2026-10-05",
       "exitPrice": 306.54,
       "exitReason": "SL",
-      "pnl": -200.32
+      "pnl": -544.62
+    },
+    {
+      "symbol": "SKYGOLD",
+      "entryDate": "2026-10-07",
+      "entryPrice": 880,
+      "quantity": 31,
+      "slPrice": 862.4,
+      "tpPrice": 932.8,
+      "exitDate": "2026-10-08",
+      "exitPrice": 862.4,
+      "exitReason": "SL",
+      "pnl": -545.6
     },
     {
       "symbol": "PETRONET",
       "entryDate": "2026-10-06",
       "entryPrice": 288.75,
-      "quantity": 35,
+      "quantity": 94,
       "slPrice": 282.98,
       "tpPrice": 306.07,
       "exitDate": "2026-10-08",
       "exitPrice": 282.98,
       "exitReason": "SL",
-      "pnl": -201.95
+      "pnl": -542.38
     },
     {
       "symbol": "BBOX",
@@ -564,323 +576,377 @@
       "pnl": -201.85
     },
     {
-      "symbol": "KMEW",
-      "entryDate": "2026-10-12",
-      "entryPrice": 670,
-      "quantity": 15,
-      "slPrice": 656.6,
-      "tpPrice": 710.2,
-      "exitDate": "2026-10-13",
-      "exitPrice": 656.6,
+      "symbol": "TIPSMUSIC",
+      "entryDate": "2026-10-14",
+      "entryPrice": 711.35,
+      "quantity": 28,
+      "slPrice": 697.12,
+      "tpPrice": 754.03,
+      "exitDate": "2026-10-15",
+      "exitPrice": 697.12,
       "exitReason": "SL",
-      "pnl": -201
+      "pnl": -398.44
     },
     {
       "symbol": "BHEL",
       "entryDate": "2026-10-14",
       "entryPrice": 459.7,
-      "quantity": 22,
+      "quantity": 25,
       "slPrice": 450.51,
       "tpPrice": 487.28,
       "exitDate": "2026-10-15",
       "exitPrice": 450.51,
       "exitReason": "SL",
-      "pnl": -202.18
+      "pnl": -229.75
     },
     {
       "symbol": "THELEELA",
       "entryDate": "2026-10-15",
       "entryPrice": 617.3,
-      "quantity": 17,
+      "quantity": 27,
       "slPrice": 604.95,
       "tpPrice": 654.34,
       "exitDate": "2026-10-16",
       "exitPrice": 604.95,
       "exitReason": "SL",
-      "pnl": -209.95
+      "pnl": -333.45
     },
     {
       "symbol": "JINDALSAW",
       "entryDate": "2026-10-15",
       "entryPrice": 299.65,
-      "quantity": 34,
+      "quantity": 91,
       "slPrice": 293.66,
       "tpPrice": 317.63,
       "exitDate": "2026-10-19",
       "exitPrice": 293.66,
       "exitReason": "SL",
-      "pnl": -203.66
+      "pnl": -545.09
     },
     {
       "symbol": "SOUTHBANK",
       "entryDate": "2026-10-19",
       "entryPrice": 52.67,
-      "quantity": 190,
+      "quantity": 570,
       "slPrice": 51.62,
       "tpPrice": 55.83,
       "exitDate": "2026-10-21",
       "exitPrice": 55.83,
       "exitReason": "TP",
-      "pnl": 600.4
+      "pnl": 1801.2
     },
     {
       "symbol": "APOLLO",
       "entryDate": "2026-10-27",
       "entryPrice": 441.7,
-      "quantity": 23,
+      "quantity": 30,
       "slPrice": 432.87,
       "tpPrice": 468.2,
       "exitDate": "2026-10-28",
       "exitPrice": 432.87,
       "exitReason": "SL",
-      "pnl": -203.09
+      "pnl": -264.9
     },
     {
       "symbol": "SAREGAMA",
       "entryDate": "2026-10-29",
       "entryPrice": 531.2,
-      "quantity": 19,
+      "quantity": 25,
       "slPrice": 520.58,
       "tpPrice": 563.07,
       "exitDate": "2026-11-03",
       "exitPrice": 563.07,
       "exitReason": "TP",
-      "pnl": 605.53
+      "pnl": 796.75
     },
     {
       "symbol": "WELSPUNLIV",
       "entryDate": "2026-11-03",
       "entryPrice": 249.32,
-      "quantity": 41,
+      "quantity": 52,
       "slPrice": 244.33,
       "tpPrice": 264.28,
       "exitDate": "2026-11-04",
       "exitPrice": 264.28,
       "exitReason": "TP",
-      "pnl": 613.36
+      "pnl": 777.92
     },
     {
       "symbol": "ICIL",
       "entryDate": "2026-11-04",
       "entryPrice": 477.7,
-      "quantity": 21,
+      "quantity": 37,
       "slPrice": 468.15,
       "tpPrice": 506.36,
       "exitDate": "2026-11-05",
       "exitPrice": 506.36,
       "exitReason": "TP",
-      "pnl": 601.86
+      "pnl": 1060.42
     },
     {
       "symbol": "CEIGALL",
       "entryDate": "2026-11-04",
       "entryPrice": 403.85,
-      "quantity": 25,
+      "quantity": 36,
       "slPrice": 395.77,
       "tpPrice": 428.08,
       "exitDate": "2026-11-05",
       "exitPrice": 395.77,
       "exitReason": "SL",
-      "pnl": -202
+      "pnl": -290.88
     },
     {
       "symbol": "ASAHIINDIA",
       "entryDate": "2026-11-05",
       "entryPrice": 1023.85,
-      "quantity": 10,
+      "quantity": 13,
       "slPrice": 1003.37,
       "tpPrice": 1085.28,
       "exitDate": "2026-11-06",
       "exitPrice": 1003.37,
       "exitReason": "SL",
-      "pnl": -204.8
+      "pnl": -266.24
+    },
+    {
+      "symbol": "MOTILALOFS",
+      "entryDate": "2026-11-06",
+      "entryPrice": 1099,
+      "quantity": 12,
+      "slPrice": 1077.02,
+      "tpPrice": 1164.94,
+      "exitDate": "2026-11-08",
+      "exitPrice": 1164.94,
+      "exitReason": "TP",
+      "pnl": 791.28
+    },
+    {
+      "symbol": "INDIANB",
+      "entryDate": "2026-11-05",
+      "entryPrice": 879.05,
+      "quantity": 26,
+      "slPrice": 861.47,
+      "tpPrice": 931.79,
+      "exitDate": "2026-11-09",
+      "exitPrice": 931.79,
+      "exitReason": "TP",
+      "pnl": 1371.24
     },
     {
       "symbol": "AUROPHARMA",
       "entryDate": "2026-11-05",
       "entryPrice": 1727.9,
-      "quantity": 6,
+      "quantity": 18,
       "slPrice": 1693.34,
       "tpPrice": 1831.57,
       "exitDate": "2026-11-09",
       "exitPrice": 1831.57,
       "exitReason": "TP",
-      "pnl": 622.02
+      "pnl": 1866.06
     },
     {
       "symbol": "ASAHIINDIA",
       "entryDate": "2026-11-06",
       "entryPrice": 1035.25,
-      "quantity": 10,
+      "quantity": 13,
       "slPrice": 1014.54,
       "tpPrice": 1097.37,
       "exitDate": "2026-11-11",
       "exitPrice": 1097.37,
       "exitReason": "TP",
-      "pnl": 621.2
+      "pnl": 807.56
     },
     {
       "symbol": "KOTAKBANK",
       "entryDate": "2026-10-30",
       "entryPrice": 461.5,
-      "quantity": 22,
+      "quantity": 28,
       "slPrice": 452.27,
       "tpPrice": 489.19,
       "exitDate": "2026-11-11",
       "exitPrice": 489.19,
       "exitReason": "TP",
-      "pnl": 609.18
+      "pnl": 775.32
     },
     {
       "symbol": "ANGELONE",
       "entryDate": "2026-11-06",
       "entryPrice": 330.1,
-      "quantity": 31,
+      "quantity": 45,
       "slPrice": 323.5,
       "tpPrice": 349.91,
       "exitDate": "2026-11-13",
       "exitPrice": 349.91,
       "exitReason": "TP",
-      "pnl": 614.11
+      "pnl": 891.45
     },
     {
       "symbol": "ABDL",
       "entryDate": "2026-11-16",
       "entryPrice": 771.75,
-      "quantity": 13,
+      "quantity": 17,
       "slPrice": 756.31,
       "tpPrice": 818.06,
       "exitDate": "2026-11-17",
       "exitPrice": 818.06,
       "exitReason": "TP",
-      "pnl": 602.03
+      "pnl": 787.27
     },
     {
       "symbol": "MAHABANK",
       "entryDate": "2026-11-12",
       "entryPrice": 91.75,
-      "quantity": 109,
+      "quantity": 141,
       "slPrice": 89.91,
       "tpPrice": 97.26,
       "exitDate": "2026-11-19",
       "exitPrice": 97.26,
       "exitReason": "TP",
-      "pnl": 600.59
+      "pnl": 776.91
     },
     {
       "symbol": "GPPL",
       "entryDate": "2026-11-19",
       "entryPrice": 180.9,
-      "quantity": 56,
+      "quantity": 98,
       "slPrice": 177.28,
       "tpPrice": 191.75,
       "exitDate": "2026-11-20",
       "exitPrice": 177.28,
       "exitReason": "SL",
-      "pnl": -202.72
+      "pnl": -354.76
     },
     {
       "symbol": "PGIL",
       "entryDate": "2026-11-20",
       "entryPrice": 1465,
-      "quantity": 7,
+      "quantity": 9,
       "slPrice": 1435.7,
       "tpPrice": 1552.9,
       "exitDate": "2026-11-23",
       "exitPrice": 1435.7,
       "exitReason": "SL",
-      "pnl": -205.1
+      "pnl": -263.7
+    },
+    {
+      "symbol": "VIJAYA",
+      "entryDate": "2026-11-25",
+      "entryPrice": 1646.6,
+      "quantity": 9,
+      "slPrice": 1613.67,
+      "tpPrice": 1745.4,
+      "exitDate": "2026-11-26",
+      "exitPrice": 1613.67,
+      "exitReason": "SL",
+      "pnl": -296.37
     },
     {
       "symbol": "LODHA",
       "entryDate": "2026-11-30",
       "entryPrice": 1303,
-      "quantity": 8,
+      "quantity": 10,
       "slPrice": 1276.94,
       "tpPrice": 1381.18,
       "exitDate": "2026-12-01",
       "exitPrice": 1276.94,
       "exitReason": "SL",
-      "pnl": -208.48
+      "pnl": -260.6
     },
     {
       "symbol": "IGIL",
       "entryDate": "2026-11-30",
       "entryPrice": 461.7,
-      "quantity": 22,
+      "quantity": 28,
       "slPrice": 452.47,
       "tpPrice": 489.4,
       "exitDate": "2026-12-01",
       "exitPrice": 489.4,
       "exitReason": "TP",
-      "pnl": 609.4
+      "pnl": 775.6
     },
     {
       "symbol": "ACMESOLAR",
       "entryDate": "2026-11-30",
       "entryPrice": 434,
-      "quantity": 24,
+      "quantity": 30,
       "slPrice": 425.32,
       "tpPrice": 460.04,
       "exitDate": "2026-12-01",
       "exitPrice": 425.32,
       "exitReason": "SL",
-      "pnl": -208.32
+      "pnl": -260.4
     },
     {
       "symbol": "JSWINFRA",
       "entryDate": "2026-11-25",
       "entryPrice": 358,
-      "quantity": 28,
+      "quantity": 36,
       "slPrice": 350.84,
       "tpPrice": 379.48,
       "exitDate": "2026-12-01",
       "exitPrice": 350.84,
       "exitReason": "SL",
-      "pnl": -200.48
+      "pnl": -257.76
     },
     {
       "symbol": "AEGISVOPAK",
       "entryDate": "2026-12-02",
       "entryPrice": 303.35,
-      "quantity": 33,
+      "quantity": 43,
       "slPrice": 297.28,
       "tpPrice": 321.55,
       "exitDate": "2026-12-04",
       "exitPrice": 297.28,
       "exitReason": "SL",
-      "pnl": -200.31
+      "pnl": -261.01
     },
     {
       "symbol": "YATHARTH",
       "entryDate": "2026-12-04",
       "entryPrice": 1155.4,
-      "quantity": 9,
+      "quantity": 21,
       "slPrice": 1132.29,
       "tpPrice": 1224.72,
       "exitDate": "2026-12-07",
       "exitPrice": 1132.29,
       "exitReason": "SL",
-      "pnl": -207.99
+      "pnl": -485.31
     }
   ],
   "openPositions": [
     {
+      "tradeNumber": 74,
       "symbol": "SONACOMS",
       "entryDate": "2026-12-01",
       "entryPrice": 938.8,
-      "quantity": 11,
+      "quantity": 14,
+      "laneAmount": 10000,
+      "totalDeployed": 12866.36,
       "slPrice": 920.02,
       "tpPrice": 995.13,
       "daysHeld": 6
     },
     {
-      "symbol": "DRREDDY",
+      "tradeNumber": 76,
+      "symbol": "METROPOLIS",
+      "entryDate": "2026-12-02",
+      "entryPrice": 618.45,
+      "quantity": 21,
+      "laneAmount": 10000,
+      "totalDeployed": 12866.36,
+      "slPrice": 606.08,
+      "tpPrice": 655.56,
+      "daysHeld": 5
+    },
+    {
+      "tradeNumber": 78,
+      "symbol": "HCLTECH",
       "entryDate": "2026-12-08",
-      "entryPrice": 1447,
-      "quantity": 7,
-      "slPrice": 1418.06,
-      "tpPrice": 1533.82,
+      "entryPrice": 1535.2,
+      "quantity": 10,
+      "laneAmount": 11801.29,
+      "totalDeployed": 14667.65,
+      "slPrice": 1504.5,
+      "tpPrice": 1627.31,
       "daysHeld": 1
     }
   ]

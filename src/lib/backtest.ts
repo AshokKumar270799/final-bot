@@ -215,16 +215,22 @@ export async function run100DayBacktest(overrides?: {
 
   // Simulate trading day by day
   const openPositions: {
+    tradeNumber: number;
     symbol: string;
     entryDate: string;
     entryPrice: number;
     quantity: number;
+    laneAmount: number;
+    totalDeployed: number;
     slPrice: number;
     tpPrice: number;
     daysHeld: number;
   }[] = [];
   const closedTrades: BacktestTrade[] = [];
   const breakoutState = new Map<string, { resistance: number; age: number }>();
+  const plrsLanes = new Map<number, { laneAmount: number; totalDeployed: number }[]>();
+  const shockAbsorbers: { bonusPerTrade: number; startRound: number; endRound: number }[] = [];
+  let nextTradeNumber = 1;
 
   for (const dateStr of testDates) {
     // 1. Check exits on open positions using daily high/low/close
@@ -263,6 +269,26 @@ export async function run100DayBacktest(overrides?: {
           exitReason,
           pnl,
         });
+
+        const roundNumber = Math.ceil(pos.tradeNumber / 10);
+        const laneIndex = (pos.tradeNumber - 1) % 10;
+        if (pnl > 0) {
+          plrsLanes.set(laneIndex, []);
+        } else {
+          const prior = [...(plrsLanes.get(laneIndex) ?? []), { laneAmount: pos.laneAmount, totalDeployed: pos.totalDeployed }];
+          if (prior.length >= 5) {
+            const sumPrev = prior.reduce((s, v) => s + v.totalDeployed, 0);
+            const t6 = +(pos.laneAmount + 0.14 * sumPrev).toFixed(2);
+            const bonusPerTrade = +(Math.max(0, t6 - swing.tradeAmount) / 40).toFixed(2);
+            if (bonusPerTrade > 0) {
+              shockAbsorbers.push({ bonusPerTrade, startRound: roundNumber + 1, endRound: roundNumber + 4 });
+            }
+            plrsLanes.set(laneIndex, []);
+          } else {
+            plrsLanes.set(laneIndex, prior);
+          }
+        }
+
         openPositions.splice(i, 1);
       }
     }
@@ -299,8 +325,27 @@ export async function run100DayBacktest(overrides?: {
         const res = st.resistance;
         const intersects = curr.low <= res * 1.0025 && curr.high >= res * 0.9975;
         if (intersects && curr.close > res && curr.close > curr.open && isWithinCombinedEntryWindow(curr.date)) {
+          if (nextTradeNumber > 10 && openPositions.some((p) => p.tradeNumber === nextTradeNumber - 10)) {
+            break;
+          }
+
+          const roundNumber = Math.ceil(nextTradeNumber / 10);
+          const laneIndex = (nextTradeNumber - 1) % 10;
+          const prior = plrsLanes.get(laneIndex) ?? [];
+          let laneAmount = swing.tradeAmount;
+          if (prior.length > 0) {
+            const last = prior[prior.length - 1];
+            const sumPrev = prior.reduce((s, v) => s + v.totalDeployed, 0);
+            laneAmount = +(last.laneAmount + 0.14 * sumPrev).toFixed(2);
+          }
+          const activeBonus = +shockAbsorbers
+            .filter((s) => roundNumber >= s.startRound && roundNumber <= s.endRound)
+            .reduce((sum, s) => sum + s.bonusPerTrade, 0)
+            .toFixed(2);
+          const finalAllocation = +(laneAmount + activeBonus).toFixed(2);
+
           const entryPrice = curr.close;
-          const sizing = calculateBoundedQuantity(swing.tradeAmount, entryPrice);
+          const sizing = calculateBoundedQuantity(finalAllocation, entryPrice);
           if (!sizing.ok) {
             breakoutState.delete(stock.symbol);
             break;
@@ -308,14 +353,18 @@ export async function run100DayBacktest(overrides?: {
 
           const tpPercent = Math.max(swing.tpPercent, swing.slPercent * 3);
           openPositions.push({
+            tradeNumber: nextTradeNumber,
             symbol: stock.symbol,
             entryDate: dateStr,
             entryPrice,
             quantity: sizing.quantity,
+            laneAmount,
+            totalDeployed: finalAllocation,
             slPrice: +(entryPrice * (1 - swing.slPercent / 100)).toFixed(2),
             tpPrice: +(entryPrice * (1 + tpPercent / 100)).toFixed(2),
             daysHeld: 0,
           });
+          nextTradeNumber += 1;
           breakoutState.delete(stock.symbol);
           dailyEntries += 1;
           break;
