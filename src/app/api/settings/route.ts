@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readSettings, writeSwingSettings, type SwingSettings } from "@/lib/settingsStore";
+import { readSettings, writeTradeSettings, type SwingSettings } from "@/lib/settingsStore";
 
 export async function GET() {
   try {
@@ -12,12 +12,20 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  let body: Partial<SwingSettings>;
+  let body: Partial<SwingSettings> & { mode?: unknown };
   try {
-    body = (await request.json()) as Partial<SwingSettings>;
+    body = (await request.json()) as typeof body;
   } catch {
     return NextResponse.json(
       { status: "error", message: "Invalid JSON request body." },
+      { status: 400 },
+    );
+  }
+
+  const mode = body?.mode;
+  if (!body || (mode !== undefined && mode !== "swing" && mode !== "intraday")) {
+    return NextResponse.json(
+      { status: "error", message: "Invalid settings mode." },
       { status: 400 },
     );
   }
@@ -50,7 +58,7 @@ export async function PUT(request: Request) {
   }
 
   try {
-    const updated = await writeSwingSettings({
+    const updated = await writeTradeSettings(mode ?? "swing", {
       slPercent,
       tpPercent,
       tradeAmount,

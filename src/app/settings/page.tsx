@@ -3,28 +3,35 @@
 import { useEffect, useState } from "react";
 import { UnderConstruction } from "@/components/UnderConstruction";
 
+import type { AppSettings, SwingSettings } from "@/lib/settingsStore";
+
 type SettingsTab = "swing" | "intraday" | "option";
 
-type SwingSettings = {
-  slPercent: number;
-  tpPercent: number;
-  tradeAmount: number;
-  maxDailyTrades: number;
-  maxOpenTrades: number;
+const defaultSettings: SwingSettings = {
+  slPercent: 2,
+  tpPercent: 5,
+  tradeAmount: 10000,
+  maxDailyTrades: 5,
+  maxOpenTrades: 3,
 };
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<SettingsTab>("swing");
-  const [form, setForm] = useState<SwingSettings>({
-    slPercent: 2,
-    tpPercent: 5,
-    tradeAmount: 10000,
-    maxDailyTrades: 5,
-    maxOpenTrades: 3,
+  const [forms, setForms] = useState<AppSettings>({
+    swing: defaultSettings,
+    intraday: defaultSettings,
   });
+  const mode = activeTab === "intraday" ? "intraday" : "swing";
+  const modeLabel = mode === "intraday" ? "Intraday" : "Swing";
+  const form = forms[mode];
+
+  function setForm(next: SwingSettings) {
+    setForms((current) => ({ ...current, [mode]: next }));
+  }
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<{ type: "ok" | "error"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ mode: "swing" | "intraday"; type: "ok" | "error"; text: string } | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -32,10 +39,10 @@ export default function SettingsPage() {
         const res = await fetch("/api/settings", { cache: "no-store" });
         const json = (await res.json()) as {
           status: string;
-          data?: { swing: SwingSettings };
+          data?: AppSettings;
         };
-        if (res.ok && json.status === "ok" && json.data?.swing) {
-          setForm(json.data.swing);
+        if (res.ok && json.status === "ok" && json.data) {
+          setForms(json.data);
         }
       } finally {
         setLoading(false);
@@ -52,15 +59,16 @@ export default function SettingsPage() {
       const res = await fetch("/api/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, mode }),
       });
       const json = (await res.json()) as { status: string; message?: string };
       if (!res.ok || json.status !== "ok") {
         throw new Error(json.message ?? "Failed to save settings.");
       }
-      setMessage({ type: "ok", text: "Swing settings saved." });
+      setMessage({ mode, type: "ok", text: `${modeLabel} settings saved.` });
     } catch (err) {
       setMessage({
+        mode,
         type: "error",
         text: err instanceof Error ? err.message : "Failed to save settings.",
       });
@@ -111,13 +119,11 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {activeTab === "intraday" ? (
-        <UnderConstruction title="Intraday Settings" />
-      ) : activeTab === "option" ? (
+      {activeTab === "option" ? (
         <UnderConstruction title="Option Settings" />
       ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
-          {message && (
+          {message?.mode === mode && (
             <div
               className={`rounded-xl border px-4 py-3 text-sm font-medium ${
                 message.type === "ok"
@@ -262,7 +268,7 @@ export default function SettingsPage() {
               disabled={loading || saving}
               className="rounded-xl bg-zinc-900 px-6 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
             >
-              {saving ? "Saving..." : "Save Swing Settings"}
+              {saving ? "Saving..." : `Save ${modeLabel} Settings`}
             </button>
           </div>
         </form>

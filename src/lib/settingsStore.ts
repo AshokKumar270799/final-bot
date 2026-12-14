@@ -4,6 +4,7 @@ import path from "node:path";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const SETTINGS_FILE = path.join(DATA_DIR, "settings.json");
+const INTRADAY_SETTINGS_FILE = path.join(DATA_DIR, "intraday-settings.json");
 
 export type SwingSettings = {
   slPercent: number;
@@ -13,50 +14,56 @@ export type SwingSettings = {
   maxOpenTrades: number;
 };
 
+export type TradingMode = "swing" | "intraday";
+
 export type AppSettings = {
   swing: SwingSettings;
+  intraday: SwingSettings;
 };
 
-const DEFAULT_SETTINGS: AppSettings = {
-  swing: {
-    slPercent: 2,
-    tpPercent: 5,
-    tradeAmount: 10000,
-    maxDailyTrades: 5,
-    maxOpenTrades: 3,
-  },
+const DEFAULT_TRADE_SETTINGS: SwingSettings = {
+  slPercent: 2,
+  tpPercent: 5,
+  tradeAmount: 10000,
+  maxDailyTrades: 5,
+  maxOpenTrades: 3,
 };
 
-export async function readSettings(): Promise<AppSettings> {
+async function readTradeSettings(file: string, mode: TradingMode): Promise<SwingSettings> {
   try {
-    const raw = await readFile(SETTINGS_FILE, "utf8");
+    const raw = await readFile(file, "utf8");
     const parsed = JSON.parse(raw) as Partial<AppSettings>;
-    return {
-      swing: {
-        ...DEFAULT_SETTINGS.swing,
-        ...(parsed.swing ?? {}),
-      },
-    };
+    return { ...DEFAULT_TRADE_SETTINGS, ...parsed[mode] };
   } catch (err) {
     if (err && typeof err === "object" && (err as { code?: string }).code === "ENOENT") {
-      return DEFAULT_SETTINGS;
+      return { ...DEFAULT_TRADE_SETTINGS };
     }
     throw err;
   }
 }
 
-export async function writeSwingSettings(swing: SwingSettings): Promise<AppSettings> {
-  const current = await readSettings();
-  const next: AppSettings = { ...current, swing };
+export async function readSettings(): Promise<AppSettings> {
+  const [swing, intraday] = await Promise.all([
+    readTradeSettings(SETTINGS_FILE, "swing"),
+    readTradeSettings(INTRADAY_SETTINGS_FILE, "intraday"),
+  ]);
+  return { swing, intraday };
+}
+
+export async function writeTradeSettings(
+  mode: TradingMode,
+  settings: SwingSettings,
+): Promise<AppSettings> {
+  const file = mode === "swing" ? SETTINGS_FILE : INTRADAY_SETTINGS_FILE;
 
   await mkdir(DATA_DIR, { recursive: true });
-  const tempFile = `${SETTINGS_FILE}.${randomBytes(6).toString("hex")}.tmp`;
+  const tempFile = `${file}.${randomBytes(6).toString("hex")}.tmp`;
   try {
-    await writeFile(tempFile, JSON.stringify(next, null, 2), "utf8");
-    await rename(tempFile, SETTINGS_FILE);
+    await writeFile(tempFile, JSON.stringify({ [mode]: settings }, null, 2), "utf8");
+    await rename(tempFile, file);
   } finally {
     await rm(tempFile, { force: true });
   }
 
-  return next;
+  return readSettings();
 }

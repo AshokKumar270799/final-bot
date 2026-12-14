@@ -100,6 +100,7 @@ async function fetch15mCandles100Days(token: number, to: Date): Promise<Candle[]
 }
 
 export async function run100DayBacktest(overrides?: {
+  days?: number;
   maxDailyTrades?: number;
   maxOpenTrades?: number;
 }) {
@@ -152,7 +153,7 @@ export async function run100DayBacktest(overrides?: {
   const ref = dailyMap.values().next().value;
   if (!ref) throw new Error("No daily data loaded.");
   const allDates = ref.candles.map((c) => getIstDate(c.date));
-  const testDates = allDates.slice(-100);
+  const testDates = allDates.slice(-(overrides?.days ?? 100));
 
   // Build daily shortlist per test date & collect unique candidate symbols
   const shortlistByDate = new Map<string, { symbol: string; token: number; resistance20d: number; score: number }[]>();

@@ -1,1 +1,24 @@
-[]
+[
+  {
+    "tradingsymbol": "RBLBANK",
+    "instrument_token": 4708097,
+    "close": 416,
+    "resistance20d": 425.9,
+    "score": 60.55,
+    "rsi14": 64.7,
+    "relVolume": 1.68,
+    "avgTurnoverCr": 171.46,
+    "scannedAt": "2026-12-14T03:17:42.503Z"
+  },
+  {
+    "tradingsymbol": "CHOICEIN",
+    "instrument_token": 2269697,
+    "close": 769.4,
+    "resistance20d": 785,
+    "score": 58.19,
+    "rsi14": 60.72,
+    "relVolume": 2.2,
+    "avgTurnoverCr": 50.24,
+    "scannedAt": "2026-12-14T03:15:49.144Z"
+  }
+]

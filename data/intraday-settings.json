@@ -1,0 +1,9 @@
+{
+  "intraday": {
+    "slPercent": 0.35,
+    "tpPercent": 1.05,
+    "tradeAmount": 300000,
+    "maxDailyTrades": 10,
+    "maxOpenTrades": 10
+  }
+}
