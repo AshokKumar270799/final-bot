@@ -23,7 +23,7 @@ export async function PUT(request: Request) {
   }
 
   const mode = body?.mode;
-  if (!body || (mode !== undefined && mode !== "swing" && mode !== "intraday")) {
+  if (!body || (mode !== undefined && mode !== "swing" && mode !== "intraday" && mode !== "option")) {
     return NextResponse.json(
       { status: "error", message: "Invalid settings mode." },
       { status: 400 },

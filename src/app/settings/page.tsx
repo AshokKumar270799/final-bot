@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { UnderConstruction } from "@/components/UnderConstruction";
 
 import type { AppSettings, SwingSettings } from "@/lib/settingsStore";
 
@@ -15,14 +14,23 @@ const defaultSettings: SwingSettings = {
   maxOpenTrades: 3,
 };
 
+const defaultOptionSettings: SwingSettings = {
+  slPercent: 10,
+  tpPercent: 30,
+  tradeAmount: 15000,
+  maxDailyTrades: 5,
+  maxOpenTrades: 3,
+};
+
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<SettingsTab>("swing");
   const [forms, setForms] = useState<AppSettings>({
     swing: defaultSettings,
     intraday: defaultSettings,
+    option: defaultOptionSettings,
   });
-  const mode = activeTab === "intraday" ? "intraday" : "swing";
-  const modeLabel = mode === "intraday" ? "Intraday" : "Swing";
+  const mode = activeTab;
+  const modeLabel = mode === "intraday" ? "Intraday" : mode === "option" ? "Option" : "Swing";
   const form = forms[mode];
 
   function setForm(next: SwingSettings) {
@@ -31,7 +39,7 @@ export default function SettingsPage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<{ mode: "swing" | "intraday"; type: "ok" | "error"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ mode: SettingsTab; type: "ok" | "error"; text: string } | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -119,10 +127,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {activeTab === "option" ? (
-        <UnderConstruction title="Option Settings" />
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
           {message?.mode === mode && (
             <div
               className={`rounded-xl border px-4 py-3 text-sm font-medium ${
@@ -272,7 +277,6 @@ export default function SettingsPage() {
             </button>
           </div>
         </form>
-      )}
     </main>
   );
 }

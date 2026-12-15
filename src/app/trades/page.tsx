@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { UnderConstruction } from "@/components/UnderConstruction";
 
 type TradeTab = "swing" | "intraday" | "option";
 
@@ -35,14 +34,15 @@ export default function TradesPage() {
   const [error, setError] = useState<string | null>(null);
 
   const loadHistory = useCallback(async () => {
-    if (activeTab === "option") return;
     setLoading(true);
     setError(null);
     try {
       const endpoint =
         activeTab === "intraday"
           ? "/api/zerodha/trades?type=intraday"
-          : "/api/zerodha/trades";
+          : activeTab === "option"
+            ? "/api/zerodha/trades?type=option"
+            : "/api/zerodha/trades";
       const res = await fetch(endpoint, { cache: "no-store" });
       const json = (await res.json()) as {
         status: string;
@@ -77,16 +77,14 @@ export default function TradesPage() {
             Order &amp; trade log
           </p>
         </div>
-        {(activeTab === "swing" || activeTab === "intraday") && (
-          <button
-            type="button"
-            onClick={() => void loadHistory()}
-            disabled={loading}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-          >
-            {loading ? "Refreshing..." : "Refresh"}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => void loadHistory()}
+          disabled={loading}
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+        >
+          {loading ? "Refreshing..." : "Refresh"}
+        </button>
       </div>
 
       <div className="mb-6 flex gap-2 border-b border-zinc-200 dark:border-zinc-800">
@@ -115,11 +113,8 @@ export default function TradesPage() {
         })}
       </div>
 
-      {activeTab === "option" ? (
-        <UnderConstruction title="Option Trade History" />
-      ) : (
-        <>
-          {error && (
+      <>
+        {error && (
             <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
               {error}
             </div>
@@ -223,8 +218,7 @@ export default function TradesPage() {
           </tbody>
         </table>
       </div>
-        </>
-      )}
+      </>
     </main>
   );
 }

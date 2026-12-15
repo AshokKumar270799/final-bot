@@ -5,6 +5,7 @@ import path from "node:path";
 const DATA_DIR = path.join(process.cwd(), "data");
 const TRADE_FILE = path.join(DATA_DIR, "trade.json");
 const INTRADAY_TRADE_FILE = path.join(DATA_DIR, "intraday-trade.json");
+const OPTION_TRADE_FILE = path.join(DATA_DIR, "option-trade.json");
 
 export type LocalTradeRecord = {
   trade_number: number;
@@ -88,6 +89,24 @@ export async function appendLocalIntradayTrade(
     existing.reduce((max, item) => Math.max(max, item.trade_number ?? 0), 0) + 1;
   existing.unshift({ ...record, trade_number: nextNumber });
   await writeLocalIntradayTrades(existing);
+}
+
+export async function readLocalOptionTrades(): Promise<LocalTradeRecord[]> {
+  try {
+    const raw = await readFile(OPTION_TRADE_FILE, "utf8");
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    const total = parsed.length;
+    return (parsed as Partial<LocalTradeRecord>[]).map((item, idx) => ({
+      ...(item as LocalTradeRecord),
+      trade_number: typeof item.trade_number === "number" ? item.trade_number : total - idx,
+    }));
+  } catch (err) {
+    if (err && typeof err === "object" && (err as { code?: string }).code === "ENOENT") {
+      return [];
+    }
+    throw err;
+  }
 }
 
 export async function closeLocalIntradayTrade(
