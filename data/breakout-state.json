@@ -1,1 +1,9 @@
-{}
+{
+  "DELHIVERY": {
+    "tradingsymbol": "DELHIVERY",
+    "frozenResistance": 478.55,
+    "breakoutCandleTime": "2026-12-15T08:45:00.000Z",
+    "candlesSinceBreakout": 1,
+    "entered": false
+  }
+}

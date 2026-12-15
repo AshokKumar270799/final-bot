@@ -1,5 +1,6 @@
 import cron from "node-cron";
 import { runBreakoutRetestCycle } from "./breakoutEngine";
+import { runIntradayCycle } from "./intradayEngine";
 import { generateFreshAccessToken } from "./kiteAuth";
 import { isWithinMarketHoursIST } from "./kiteMonitor";
 import { isTradingDayIST, refreshHolidaysFromNse, verifyMarketOpenToday } from "./marketCalendar";
@@ -83,5 +84,18 @@ export function startKiteTokenScheduler(): void {
     { timezone: "Asia/Kolkata" },
   );
 
-  console.log("[KiteCron] Pre-market scanner (08:45 IST) and 15m Breakout+Retest cycle scheduled.");
+  cron.schedule(
+    "*/5 9-15 * * 1-5",
+    async () => {
+      if (!(await isTradingDayIST()) || !isWithinMarketHoursIST()) return;
+      try {
+        await runIntradayCycle();
+      } catch (err) {
+        console.error("[KiteCron] 5m Intraday cycle failed:", err);
+      }
+    },
+    { timezone: "Asia/Kolkata" },
+  );
+
+  console.log("[KiteCron] Pre-market scanner (08:45 IST), 15m Swing, and 5m Intraday cycles scheduled.");
 }

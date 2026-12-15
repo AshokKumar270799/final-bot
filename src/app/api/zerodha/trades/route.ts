@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
-import { readLocalTrades } from "@/lib/tradeStore";
+import { readLocalIntradayTrades, readLocalTrades } from "@/lib/tradeStore";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const type = searchParams.get("type");
+
   try {
-    const trades = await readLocalTrades();
+    const trades =
+      type === "intraday" ? await readLocalIntradayTrades() : await readLocalTrades();
     return NextResponse.json({
       status: "ok",
       data: trades,

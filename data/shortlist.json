@@ -1,24 +1,112 @@
 [
   {
-    "tradingsymbol": "RBLBANK",
-    "instrument_token": 4708097,
-    "close": 416,
-    "resistance20d": 425.9,
-    "score": 60.55,
-    "rsi14": 64.7,
-    "relVolume": 1.68,
-    "avgTurnoverCr": 171.46,
-    "scannedAt": "2026-12-14T03:17:42.503Z"
+    "tradingsymbol": "SUNPHARMA",
+    "instrument_token": 857857,
+    "close": 1991,
+    "resistance20d": 1995.8,
+    "score": 72.06,
+    "rsi14": 65.46,
+    "relVolume": 2.42,
+    "avgTurnoverCr": 406.36,
+    "scannedAt": "2026-12-15T03:18:00.240Z"
   },
   {
-    "tradingsymbol": "CHOICEIN",
-    "instrument_token": 2269697,
-    "close": 769.4,
-    "resistance20d": 785,
-    "score": 58.19,
-    "rsi14": 60.72,
-    "relVolume": 2.2,
-    "avgTurnoverCr": 50.24,
-    "scannedAt": "2026-12-14T03:15:49.144Z"
+    "tradingsymbol": "KFINTECH",
+    "instrument_token": 3419905,
+    "close": 1016,
+    "resistance20d": 1028,
+    "score": 64.06,
+    "rsi14": 67.24,
+    "relVolume": 2.16,
+    "avgTurnoverCr": 110.63,
+    "scannedAt": "2026-12-15T03:17:00.704Z"
+  },
+  {
+    "tradingsymbol": "DELHIVERY",
+    "instrument_token": 2457345,
+    "close": 468.25,
+    "resistance20d": 478.55,
+    "score": 63.46,
+    "rsi14": 66.16,
+    "relVolume": 3.43,
+    "avgTurnoverCr": 148.05,
+    "scannedAt": "2026-12-15T03:15:59.513Z"
+  },
+  {
+    "tradingsymbol": "ASTERDM",
+    "instrument_token": 386049,
+    "close": 825.75,
+    "resistance20d": 832.85,
+    "score": 63.33,
+    "rsi14": 67.38,
+    "relVolume": 1.88,
+    "avgTurnoverCr": 91.26,
+    "scannedAt": "2026-12-15T03:15:20.436Z"
+  },
+  {
+    "tradingsymbol": "CUPID",
+    "instrument_token": 4741121,
+    "close": 437.75,
+    "resistance20d": 475,
+    "score": 63.04,
+    "rsi14": 62.09,
+    "relVolume": 1.51,
+    "avgTurnoverCr": 588.28,
+    "scannedAt": "2026-12-15T03:15:55.746Z"
+  },
+  {
+    "tradingsymbol": "BBOX",
+    "instrument_token": 879361,
+    "close": 1065.45,
+    "resistance20d": 1165,
+    "score": 62.88,
+    "rsi14": 64.98,
+    "relVolume": 1.85,
+    "avgTurnoverCr": 226.11,
+    "scannedAt": "2026-12-15T03:15:36.350Z"
+  },
+  {
+    "tradingsymbol": "MEDANTA",
+    "instrument_token": 3060737,
+    "close": 1540.4,
+    "resistance20d": 1559,
+    "score": 60.97,
+    "rsi14": 65.3,
+    "relVolume": 1.52,
+    "avgTurnoverCr": 42.82,
+    "scannedAt": "2026-12-15T03:16:16.198Z"
+  },
+  {
+    "tradingsymbol": "TATACOMM",
+    "instrument_token": 952577,
+    "close": 1884.3,
+    "resistance20d": 1903,
+    "score": 59.87,
+    "rsi14": 68.3,
+    "relVolume": 7.9,
+    "avgTurnoverCr": 64.35,
+    "scannedAt": "2026-12-15T03:18:06.128Z"
+  },
+  {
+    "tradingsymbol": "TIPSMUSIC",
+    "instrument_token": 2333953,
+    "close": 790.95,
+    "resistance20d": 849.9,
+    "score": 53.88,
+    "rsi14": 52.91,
+    "relVolume": 6.69,
+    "avgTurnoverCr": 32.81,
+    "scannedAt": "2026-12-15T03:20:07.880Z"
+  },
+  {
+    "tradingsymbol": "LODHA",
+    "instrument_token": 824321,
+    "close": 1259.2,
+    "resistance20d": 1328.5,
+    "score": 53.61,
+    "rsi14": 60.32,
+    "relVolume": 1.74,
+    "avgTurnoverCr": 212.14,
+    "scannedAt": "2026-12-15T03:17:08.613Z"
   }
 ]

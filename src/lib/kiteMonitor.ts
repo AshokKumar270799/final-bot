@@ -3,10 +3,11 @@ import { withKiteRetry } from "./kiteAuth";
 import { countTradingDaysBetween, isTradingDayIST } from "./marketCalendar";
 import { recordPlrsTradeOutcome } from "./plrsEngine";
 import { readSettings } from "./settingsStore";
-import { closeLocalTrade, readLocalTrades, type LocalTradeRecord } from "./tradeStore";
+import { closeLocalIntradayTrade, closeLocalTrade, readLocalIntradayTrades, readLocalTrades, type LocalTradeRecord } from "./tradeStore";
 
 let isScheduled = false;
-let isMonitoring = false;
+let isMonitoringSwing = false;
+let isMonitoringIntraday = false;
 
 /**
  * Returns true if the current time in Asia/Kolkata (IST) is between 09:15 and 15:30 (Mon-Fri).
@@ -82,16 +83,118 @@ async function checkExitTrigger(
   return null;
 }
 
+function getIstTotalMinutes(now = new Date()): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(now);
+  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? 0);
+  const minute = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
+  return hour * 60 + minute;
+}
+
+async function monitorIntradayPositions(): Promise<void> {
+  const trades = await readLocalIntradayTrades();
+  const openTrades = trades.filter((t) => t.status === "PLACED");
+  if (openTrades.length === 0) return;
+
+  const mins = getIstTotalMinutes();
+  const forceExit = mins >= 15 * 60 + 10; // Force-exit start time: 15:10 IST
+  const instruments = Array.from(new Set(openTrades.map((t) => `${t.exchange}:${t.tradingsymbol}`)));
+  const ltpMap = await withKiteRetry((kc) => kc.getLTP(instruments));
+
+  for (const trade of openTrades) {
+    const key = `${trade.exchange}:${trade.tradingsymbol}`;
+    const ltp = ltpMap[key]?.last_price;
+    if (typeof ltp !== "number" || ltp <= 0) continue;
+
+    let exitReason: "SL" | "TP" | "EOD_SQUAREOFF" | null = forceExit ? "EOD_SQUAREOFF" : null;
+    if (!exitReason) {
+      if (trade.transaction_type === "BUY") {
+        if (trade.sl_price !== undefined && ltp <= trade.sl_price) exitReason = "SL";
+        else if (trade.tp_price !== undefined && ltp >= trade.tp_price) exitReason = "TP";
+      } else {
+        if (trade.sl_price !== undefined && ltp >= trade.sl_price) exitReason = "SL";
+        else if (trade.tp_price !== undefined && ltp <= trade.tp_price) exitReason = "TP";
+      }
+    }
+    if (!exitReason) continue;
+
+    const exitSide = trade.transaction_type === "BUY" ? "SELL" : "BUY";
+    try {
+      const exitOrder = await withKiteRetry((kc) =>
+        kc.placeOrder("regular", {
+          exchange: trade.exchange as "NSE" | "BSE" | "NFO" | "CDS" | "BCD" | "MCX",
+          tradingsymbol: trade.tradingsymbol,
+          transaction_type: exitSide,
+          quantity: trade.quantity,
+          product: "MIS",
+          order_type: "MARKET",
+          market_protection: -1,
+        } as Parameters<typeof kc.placeOrder>[1]),
+      );
+
+      const entryPrice = trade.price ?? ltp;
+      const closedAmount = +(ltp * trade.quantity).toFixed(2);
+      const pnl = +(
+        (trade.transaction_type === "BUY" ? ltp - entryPrice : entryPrice - ltp) *
+        trade.quantity
+      ).toFixed(2);
+
+      await closeLocalIntradayTrade(trade.order_id, {
+        close_price: ltp,
+        closed_amount: closedAmount,
+        pnl,
+        exit_reason: exitReason,
+        exit_order_id: exitOrder.order_id,
+      });
+
+      const { swing } = await readSettings();
+      const laneAmount = trade.lane_amount ?? swing.tradeAmount;
+      await recordPlrsTradeOutcome({
+        tradeNumber: trade.trade_number,
+        laneAmount,
+        totalDeployed: trade.final_allocation ?? laneAmount,
+        pnl,
+        baseCapital: swing.tradeAmount,
+        exitReason,
+      });
+      console.log(`[KiteMonitor] Intraday ${exitReason} for ${key} @ ₹${ltp}, P&L: ₹${pnl}`);
+    } catch (err) {
+      console.error(`[KiteMonitor] Intraday exit failed for ${key}:`, err instanceof Error ? err.message : err);
+    }
+  }
+}
+
+export async function runIntradayMonitorTick(): Promise<void> {
+  if (!(await isTradingDayIST()) || !isWithinMarketHoursIST()) {
+    return;
+  }
+
+  if (isMonitoringIntraday) {
+    return;
+  }
+
+  isMonitoringIntraday = true;
+  try {
+    await monitorIntradayPositions();
+  } finally {
+    isMonitoringIntraday = false;
+  }
+}
+
 export async function runPositionMonitorTick(): Promise<void> {
   if (!(await isTradingDayIST()) || !isWithinMarketHoursIST()) {
     return;
   }
 
-  if (isMonitoring) {
+  if (isMonitoringSwing) {
     return;
   }
 
-  isMonitoring = true;
+  isMonitoringSwing = true;
   try {
     const trades = await readLocalTrades();
     const openTrades = trades.filter(
@@ -159,6 +262,7 @@ export async function runPositionMonitorTick(): Promise<void> {
           totalDeployed: trade.final_allocation ?? laneAmount,
           pnl,
           baseCapital: swing.tradeAmount,
+          exitReason,
         });
 
         console.log(
@@ -172,12 +276,14 @@ export async function runPositionMonitorTick(): Promise<void> {
       }
     }
   } finally {
-    isMonitoring = false;
+    isMonitoringSwing = false;
   }
 }
 
 /**
- * Schedules the 2-minute SL/TP monitor during NSE market hours (09:15 - 15:30 IST, Mon-Fri).
+ * Schedules:
+ * - Swing SL/TP monitor every 2 minutes (09:15 - 15:30 IST, Mon-Fri)
+ * - Intraday SL/TP/EOD monitor every 30 seconds (09:15 - 15:30 IST, Mon-Fri)
  */
 export function startKitePositionMonitor(): void {
   if (isScheduled) {
@@ -193,5 +299,13 @@ export function startKitePositionMonitor(): void {
     { timezone: "Asia/Kolkata" },
   );
 
-  console.log("[KiteMonitor] Swing SL/TP monitor scheduled every 2 minutes (09:15-15:30 IST, Mon-Fri).");
+  cron.schedule(
+    "*/30 * * * * *",
+    async () => {
+      await runIntradayMonitorTick();
+    },
+    { timezone: "Asia/Kolkata" },
+  );
+
+  console.log("[KiteMonitor] Swing monitor (2m) and Intraday monitor (30s) scheduled (09:15-15:30 IST, Mon-Fri).");
 }

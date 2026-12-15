@@ -35,10 +35,15 @@ export default function TradesPage() {
   const [error, setError] = useState<string | null>(null);
 
   const loadHistory = useCallback(async () => {
+    if (activeTab === "option") return;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/zerodha/trades", { cache: "no-store" });
+      const endpoint =
+        activeTab === "intraday"
+          ? "/api/zerodha/trades?type=intraday"
+          : "/api/zerodha/trades";
+      const res = await fetch(endpoint, { cache: "no-store" });
       const json = (await res.json()) as {
         status: string;
         message?: string;
@@ -55,7 +60,7 @@ export default function TradesPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeTab]);
 
   useEffect(() => {
     void loadHistory();
@@ -72,7 +77,7 @@ export default function TradesPage() {
             Order &amp; trade log
           </p>
         </div>
-        {activeTab === "swing" && (
+        {(activeTab === "swing" || activeTab === "intraday") && (
           <button
             type="button"
             onClick={() => void loadHistory()}
@@ -110,9 +115,7 @@ export default function TradesPage() {
         })}
       </div>
 
-      {activeTab === "intraday" ? (
-        <UnderConstruction title="Intraday Trade History" />
-      ) : activeTab === "option" ? (
+      {activeTab === "option" ? (
         <UnderConstruction title="Option Trade History" />
       ) : (
         <>

@@ -24,6 +24,7 @@ export type ShockAbsorberSchedule = {
 
 export type PlrsState = {
   lanes: Record<string, LaneAllocationEntry[]>;
+  laneOverrides?: Record<string, number>;
   shockAbsorbers: ShockAbsorberSchedule[];
 };
 
@@ -33,10 +34,12 @@ export async function readPlrsState(): Promise<PlrsState> {
     const parsed = JSON.parse(raw) as Partial<PlrsState>;
     return {
       lanes: parsed.lanes && typeof parsed.lanes === "object" ? parsed.lanes : {},
+      laneOverrides:
+        parsed.laneOverrides && typeof parsed.laneOverrides === "object" ? parsed.laneOverrides : {},
       shockAbsorbers: Array.isArray(parsed.shockAbsorbers) ? parsed.shockAbsorbers : [],
     };
   } catch {
-    return { lanes: {}, shockAbsorbers: [] };
+    return { lanes: {}, laneOverrides: {}, shockAbsorbers: [] };
   }
 }
 
@@ -66,7 +69,7 @@ export async function getPlrsAllocation(
   const laneIndex = (tradeNumber - 1) % 10;
   const priorAllocations = state.lanes[String(laneIndex)] ?? [];
 
-  let laneAmount = baseCapital;
+  let laneAmount = state.laneOverrides?.[String(laneIndex)] ?? baseCapital;
   if (priorAllocations.length > 0) {
     const last = priorAllocations[priorAllocations.length - 1];
     const sumPrevDeployed = priorAllocations.reduce((s, v) => s + v.totalDeployed, 0);
@@ -93,11 +96,23 @@ export async function recordPlrsTradeOutcome(params: {
   totalDeployed: number;
   pnl: number;
   baseCapital: number;
+  exitReason?: "SL" | "TP" | "MAX_HOLDING" | "EOD_SQUAREOFF";
 }): Promise<void> {
-  const { tradeNumber, laneAmount, totalDeployed, pnl, baseCapital } = params;
+  const { tradeNumber, laneAmount, totalDeployed, pnl, baseCapital, exitReason } = params;
   const state = await readPlrsState();
   const roundNumber = Math.ceil(tradeNumber / 10);
   const laneKey = String((tradeNumber - 1) % 10);
+
+  if (exitReason === "EOD_SQUAREOFF") {
+    state.laneOverrides = state.laneOverrides ?? {};
+    state.laneOverrides[laneKey] = totalDeployed;
+    await writePlrsState(state);
+    return;
+  }
+
+  if (state.laneOverrides) {
+    delete state.laneOverrides[laneKey];
+  }
 
   if (pnl > 0) {
     state.lanes[laneKey] = [];

@@ -4,6 +4,7 @@ import path from "node:path";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const TRADE_FILE = path.join(DATA_DIR, "trade.json");
+const INTRADAY_TRADE_FILE = path.join(DATA_DIR, "intraday-trade.json");
 
 export type LocalTradeRecord = {
   trade_number: number;
@@ -24,7 +25,7 @@ export type LocalTradeRecord = {
   close_price?: number;
   closed_amount?: number;
   pnl?: number;
-  exit_reason?: "SL" | "TP" | "MAX_HOLDING";
+  exit_reason?: "SL" | "TP" | "MAX_HOLDING" | "EOD_SQUAREOFF";
   exit_order_id?: string;
   closed_at?: string;
   status: string;
@@ -48,6 +49,65 @@ export async function readLocalTrades(): Promise<LocalTradeRecord[]> {
     }
     throw err;
   }
+}
+
+export async function readLocalIntradayTrades(): Promise<LocalTradeRecord[]> {
+  try {
+    const raw = await readFile(INTRADAY_TRADE_FILE, "utf8");
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    const total = parsed.length;
+    return (parsed as Partial<LocalTradeRecord>[]).map((item, idx) => ({
+      ...(item as LocalTradeRecord),
+      trade_number: typeof item.trade_number === "number" ? item.trade_number : total - idx,
+    }));
+  } catch (err) {
+    if (err && typeof err === "object" && (err as { code?: string }).code === "ENOENT") {
+      return [];
+    }
+    throw err;
+  }
+}
+
+async function writeLocalIntradayTrades(records: LocalTradeRecord[]): Promise<void> {
+  await mkdir(DATA_DIR, { recursive: true });
+  const tempFile = `${INTRADAY_TRADE_FILE}.${randomBytes(6).toString("hex")}.tmp`;
+  try {
+    await writeFile(tempFile, JSON.stringify(records, null, 2), "utf8");
+    await rename(tempFile, INTRADAY_TRADE_FILE);
+  } finally {
+    await rm(tempFile, { force: true });
+  }
+}
+
+export async function appendLocalIntradayTrade(
+  record: Omit<LocalTradeRecord, "trade_number">,
+): Promise<void> {
+  const existing = await readLocalIntradayTrades();
+  const nextNumber =
+    existing.reduce((max, item) => Math.max(max, item.trade_number ?? 0), 0) + 1;
+  existing.unshift({ ...record, trade_number: nextNumber });
+  await writeLocalIntradayTrades(existing);
+}
+
+export async function closeLocalIntradayTrade(
+  orderId: string,
+  exit: {
+    close_price: number;
+    closed_amount: number;
+    pnl: number;
+    exit_reason: "SL" | "TP" | "EOD_SQUAREOFF";
+    exit_order_id: string;
+  },
+): Promise<void> {
+  const now = new Date().toISOString();
+  const existing = await readLocalIntradayTrades();
+  const updated = existing.map((item) =>
+    item.order_id === orderId
+      ? { ...item, ...exit, status: "CLOSED", closed_at: now, updated_at: now }
+      : item,
+  );
+  await writeLocalIntradayTrades(updated);
 }
 
 export async function getOpenBuySymbols(): Promise<Set<string>> {
