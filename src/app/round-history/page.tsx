@@ -38,10 +38,15 @@ export default function RoundHistoryPage() {
   const [error, setError] = useState<string | null>(null);
 
   const loadRounds = useCallback(async () => {
+    if (activeTab === "option") return;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/zerodha/trades", { cache: "no-store" });
+      const endpoint =
+        activeTab === "intraday"
+          ? "/api/zerodha/trades?type=intraday"
+          : "/api/zerodha/trades";
+      const res = await fetch(endpoint, { cache: "no-store" });
       const json = (await res.json()) as {
         status: string;
         message?: string;
@@ -58,7 +63,7 @@ export default function RoundHistoryPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeTab]);
 
   useEffect(() => {
     void loadRounds();
@@ -100,7 +105,7 @@ export default function RoundHistoryPage() {
             Every {TRADES_PER_ROUND} trades form a single round
           </p>
         </div>
-        {activeTab === "swing" && (
+        {(activeTab === "swing" || activeTab === "intraday") && (
           <button
             type="button"
             onClick={() => void loadRounds()}
@@ -138,9 +143,7 @@ export default function RoundHistoryPage() {
         })}
       </div>
 
-      {activeTab === "intraday" ? (
-        <UnderConstruction title="Intraday Round History" />
-      ) : activeTab === "option" ? (
+      {activeTab === "option" ? (
         <UnderConstruction title="Option Round History" />
       ) : (
         <>
