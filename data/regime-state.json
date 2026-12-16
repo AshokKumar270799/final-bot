@@ -1,104 +1,104 @@
 {
   "history": [
     {
-      "regime": "Sideways",
-      "benchmarkClose": 25892.6,
-      "ema21": 25873.05,
-      "ema50": 25864.03,
-      "ema21SlopePositive": true,
-      "adx": 18.35,
-      "breadthPercent": 65,
-      "evaluatedAt": "2026-12-15T06:45:00.264Z"
-    },
-    {
-      "regime": "Sideways",
-      "benchmarkClose": 25930.05,
-      "ema21": 25878.15,
-      "ema50": 25866.58,
-      "ema21SlopePositive": true,
-      "adx": 19.5,
-      "breadthPercent": 65,
-      "evaluatedAt": "2026-12-15T07:00:00.762Z"
-    },
-    {
       "regime": "Transitioning",
-      "benchmarkClose": 25935.75,
-      "ema21": 25883.47,
-      "ema50": 25869.33,
-      "ema21SlopePositive": true,
-      "adx": 20.82,
-      "breadthPercent": 65,
-      "evaluatedAt": "2026-12-15T07:15:00.269Z"
-    },
-    {
-      "regime": "Bullish",
-      "benchmarkClose": 25963.65,
-      "ema21": 25914.06,
-      "ema50": 25886.45,
-      "ema21SlopePositive": true,
-      "adx": 26.53,
-      "breadthPercent": 65,
-      "evaluatedAt": "2026-12-15T08:30:01.163Z"
-    },
-    {
-      "regime": "Bullish",
-      "benchmarkClose": 25939.55,
-      "ema21": 25916.32,
-      "ema50": 25888.51,
-      "ema21SlopePositive": true,
-      "adx": 27.03,
-      "breadthPercent": 65,
-      "evaluatedAt": "2026-12-15T08:45:01.722Z"
-    },
-    {
-      "regime": "Bullish",
-      "benchmarkClose": 25944.5,
-      "ema21": 25918.87,
-      "ema50": 25890.7,
-      "ema21SlopePositive": true,
-      "adx": 26.57,
-      "breadthPercent": 65,
-      "evaluatedAt": "2026-12-15T09:00:01.077Z"
-    },
-    {
-      "regime": "Bullish",
-      "benchmarkClose": 25926.95,
-      "ema21": 25919.57,
-      "ema50": 25892.11,
-      "ema21SlopePositive": true,
-      "adx": 26.52,
-      "breadthPercent": 65,
-      "evaluatedAt": "2026-12-15T09:15:00.863Z"
-    },
-    {
-      "regime": "Bullish",
-      "benchmarkClose": 25921.4,
-      "ema21": 25919.79,
-      "ema50": 25893.28,
-      "ema21SlopePositive": true,
-      "adx": 25.85,
-      "breadthPercent": 65,
-      "evaluatedAt": "2026-12-15T09:30:01.692Z"
-    },
-    {
-      "regime": "Transitioning",
-      "benchmarkClose": 25914.9,
-      "ema21": 25919.35,
-      "ema50": 25894.13,
+      "benchmarkClose": 25811.7,
+      "ema21": 25911.06,
+      "ema50": 25892.53,
       "ema21SlopePositive": false,
-      "adx": 24.7,
+      "adx": 23.81,
       "breadthPercent": 65,
-      "evaluatedAt": "2026-12-15T09:45:01.788Z"
+      "evaluatedAt": "2026-12-16T04:00:00.178Z"
     },
     {
       "regime": "Transitioning",
-      "benchmarkClose": 25941.65,
-      "ema21": 25921.22,
-      "ema50": 25895.92,
-      "ema21SlopePositive": true,
-      "adx": 23.83,
+      "benchmarkClose": 25738.85,
+      "ema21": 25895.45,
+      "ema50": 25886.52,
+      "ema21SlopePositive": false,
+      "adx": 24.59,
       "breadthPercent": 65,
-      "evaluatedAt": "2026-12-15T10:00:00.590Z"
+      "evaluatedAt": "2026-12-16T04:15:00.120Z"
+    },
+    {
+      "regime": "Bearish",
+      "benchmarkClose": 25790.25,
+      "ema21": 25863.05,
+      "ema50": 25872.71,
+      "ema21SlopePositive": false,
+      "adx": 25.89,
+      "breadthPercent": 65,
+      "evaluatedAt": "2026-12-16T05:00:00.119Z"
+    },
+    {
+      "regime": "Bearish",
+      "benchmarkClose": 25816.2,
+      "ema21": 25858.91,
+      "ema50": 25870.55,
+      "ema21SlopePositive": false,
+      "adx": 25.45,
+      "breadthPercent": 65,
+      "evaluatedAt": "2026-12-16T05:15:00.189Z"
+    },
+    {
+      "regime": "Transitioning",
+      "benchmarkClose": 25773.9,
+      "ema21": 25851.02,
+      "ema50": 25866.69,
+      "ema21SlopePositive": false,
+      "adx": 24.99,
+      "breadthPercent": 65,
+      "evaluatedAt": "2026-12-16T05:30:00.196Z"
+    },
+    {
+      "regime": "Transitioning",
+      "benchmarkClose": 25773,
+      "ema21": 25843.93,
+      "ema50": 25863.01,
+      "ema21SlopePositive": false,
+      "adx": 24.63,
+      "breadthPercent": 65,
+      "evaluatedAt": "2026-12-16T05:45:00.128Z"
+    },
+    {
+      "regime": "Transitioning",
+      "benchmarkClose": 25790.65,
+      "ema21": 25839.05,
+      "ema50": 25860.16,
+      "ema21SlopePositive": false,
+      "adx": 24.24,
+      "breadthPercent": 65,
+      "evaluatedAt": "2026-12-16T06:00:00.133Z"
+    },
+    {
+      "regime": "Transitioning",
+      "benchmarkClose": 25781.9,
+      "ema21": 25833.9,
+      "ema50": 25857.11,
+      "ema21SlopePositive": false,
+      "adx": 24.35,
+      "breadthPercent": 65,
+      "evaluatedAt": "2026-12-16T06:15:00.118Z"
+    },
+    {
+      "regime": "Transitioning",
+      "benchmarkClose": 25757.6,
+      "ema21": 25826.95,
+      "ema50": 25853.2,
+      "ema21SlopePositive": false,
+      "adx": 24.66,
+      "breadthPercent": 65,
+      "evaluatedAt": "2026-12-16T06:30:00.114Z"
+    },
+    {
+      "regime": "Bearish",
+      "benchmarkClose": 25712.25,
+      "ema21": 25816.53,
+      "ema50": 25847.68,
+      "ema21SlopePositive": false,
+      "adx": 25.37,
+      "breadthPercent": 65,
+      "evaluatedAt": "2026-12-16T06:45:00.198Z"
     }
   ],
   "confirmedBullish": false

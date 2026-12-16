@@ -3,7 +3,15 @@ import { withKiteRetry } from "./kiteAuth";
 import { countTradingDaysBetween, isTradingDayIST } from "./marketCalendar";
 import { recordPlrsTradeOutcome } from "./plrsEngine";
 import { readSettings } from "./settingsStore";
-import { closeLocalIntradayTrade, closeLocalTrade, readLocalIntradayTrades, readLocalTrades, type LocalTradeRecord } from "./tradeStore";
+import {
+  closeLocalIntradayTrade,
+  closeLocalOptionTrade,
+  closeLocalTrade,
+  readLocalIntradayTrades,
+  readLocalOptionTrades,
+  readLocalTrades,
+  type LocalTradeRecord,
+} from "./tradeStore";
 
 let isScheduled = false;
 let isMonitoringSwing = false;
@@ -168,6 +176,70 @@ async function monitorIntradayPositions(): Promise<void> {
   }
 }
 
+async function monitorOptionPositions(): Promise<void> {
+  const trades = await readLocalOptionTrades();
+  const openTrades = trades.filter((t) => t.status === "PLACED");
+  if (openTrades.length === 0) return;
+
+  const mins = getIstTotalMinutes();
+  const forceExit = mins >= 15 * 60 + 10;
+  const instruments = Array.from(new Set(openTrades.map((t) => `${t.exchange}:${t.tradingsymbol}`)));
+  const ltpMap = await withKiteRetry((kc) => kc.getLTP(instruments));
+
+  for (const trade of openTrades) {
+    const key = `${trade.exchange}:${trade.tradingsymbol}`;
+    const ltp = ltpMap[key]?.last_price;
+    if (typeof ltp !== "number" || ltp <= 0) continue;
+
+    let exitReason: "SL" | "TP" | "EOD_SQUAREOFF" | null = forceExit ? "EOD_SQUAREOFF" : null;
+    if (!exitReason) {
+      if (trade.sl_price !== undefined && ltp <= trade.sl_price) exitReason = "SL";
+      else if (trade.tp_price !== undefined && ltp >= trade.tp_price) exitReason = "TP";
+    }
+    if (!exitReason) continue;
+
+    try {
+      const exitOrder = await withKiteRetry((kc) =>
+        kc.placeOrder("regular", {
+          exchange: "NFO",
+          tradingsymbol: trade.tradingsymbol,
+          transaction_type: "SELL",
+          quantity: trade.quantity,
+          product: "MIS",
+          order_type: "MARKET",
+          market_protection: -1,
+        } as Parameters<typeof kc.placeOrder>[1]),
+      );
+
+      const entryPrice = trade.price ?? ltp;
+      const closedAmount = +(ltp * trade.quantity).toFixed(2);
+      const pnl = +((ltp - entryPrice) * trade.quantity).toFixed(2);
+
+      await closeLocalOptionTrade(trade.order_id, {
+        close_price: ltp,
+        closed_amount: closedAmount,
+        pnl,
+        exit_reason: exitReason,
+        exit_order_id: exitOrder.order_id,
+      });
+
+      const { option: optSettings } = await readSettings();
+      const laneAmount = trade.lane_amount ?? optSettings.tradeAmount;
+      await recordPlrsTradeOutcome({
+        tradeNumber: trade.trade_number,
+        laneAmount,
+        totalDeployed: trade.final_allocation ?? laneAmount,
+        pnl,
+        baseCapital: optSettings.tradeAmount,
+        exitReason,
+      });
+      console.log(`[KiteMonitor] Option ${exitReason} for ${key} @ ₹${ltp}, P&L: ₹${pnl}`);
+    } catch (err) {
+      console.error(`[KiteMonitor] Option exit failed for ${key}:`, err instanceof Error ? err.message : err);
+    }
+  }
+}
+
 export async function runIntradayMonitorTick(): Promise<void> {
   if (!(await isTradingDayIST()) || !isWithinMarketHoursIST()) {
     return;
@@ -180,6 +252,7 @@ export async function runIntradayMonitorTick(): Promise<void> {
   isMonitoringIntraday = true;
   try {
     await monitorIntradayPositions();
+    await monitorOptionPositions();
   } finally {
     isMonitoringIntraday = false;
   }

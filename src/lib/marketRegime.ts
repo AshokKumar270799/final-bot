@@ -146,9 +146,9 @@ export async function isBullishRegimeConfirmed(): Promise<boolean> {
 
 export async function getConfirmedIntradayRegime(): Promise<"Bullish" | "Bearish" | null> {
   const state = await readRegimeState();
-  const lastTwo = state.history.slice(-2);
-  if (lastTwo.length < 2) return null;
-  if (lastTwo.every((item) => item.regime === "Bullish")) return "Bullish";
-  if (lastTwo.every((item) => item.regime === "Bearish")) return "Bearish";
+  const latest = state.history[state.history.length - 1];
+  if (!latest) return null;
+  if (latest.regime === "Bullish") return "Bullish";
+  if (latest.regime === "Bearish") return "Bearish";
   return null;
 }

@@ -5,6 +5,7 @@ import { generateFreshAccessToken } from "./kiteAuth";
 import { isWithinMarketHoursIST } from "./kiteMonitor";
 import { isTradingDayIST, refreshHolidaysFromNse, verifyMarketOpenToday } from "./marketCalendar";
 import { evaluateMarketRegime } from "./marketRegime";
+import { runOptionCycle } from "./optionEngine";
 import { runPreMarketScanner } from "./stockScanner";
 
 let isScheduled = false;
@@ -90,8 +91,9 @@ export function startKiteTokenScheduler(): void {
       if (!(await isTradingDayIST()) || !isWithinMarketHoursIST()) return;
       try {
         await runIntradayCycle();
+        await runOptionCycle();
       } catch (err) {
-        console.error("[KiteCron] 5m Intraday cycle failed:", err);
+        console.error("[KiteCron] 5m Intraday/Option cycle failed:", err);
       }
     },
     { timezone: "Asia/Kolkata" },

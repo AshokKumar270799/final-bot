@@ -109,6 +109,47 @@ export async function readLocalOptionTrades(): Promise<LocalTradeRecord[]> {
   }
 }
 
+async function writeLocalOptionTrades(records: LocalTradeRecord[]): Promise<void> {
+  await mkdir(DATA_DIR, { recursive: true });
+  const tempFile = `${OPTION_TRADE_FILE}.${randomBytes(6).toString("hex")}.tmp`;
+  try {
+    await writeFile(tempFile, JSON.stringify(records, null, 2), "utf8");
+    await rename(tempFile, OPTION_TRADE_FILE);
+  } finally {
+    await rm(tempFile, { force: true });
+  }
+}
+
+export async function appendLocalOptionTrade(
+  record: Omit<LocalTradeRecord, "trade_number">,
+): Promise<void> {
+  const existing = await readLocalOptionTrades();
+  const nextNumber =
+    existing.reduce((max, item) => Math.max(max, item.trade_number ?? 0), 0) + 1;
+  existing.unshift({ ...record, trade_number: nextNumber });
+  await writeLocalOptionTrades(existing);
+}
+
+export async function closeLocalOptionTrade(
+  orderId: string,
+  exit: {
+    close_price: number;
+    closed_amount: number;
+    pnl: number;
+    exit_reason: "SL" | "TP" | "EOD_SQUAREOFF";
+    exit_order_id: string;
+  },
+): Promise<void> {
+  const now = new Date().toISOString();
+  const existing = await readLocalOptionTrades();
+  const updated = existing.map((item) =>
+    item.order_id === orderId
+      ? { ...item, ...exit, status: "CLOSED", closed_at: now, updated_at: now }
+      : item,
+  );
+  await writeLocalOptionTrades(updated);
+}
+
 export async function closeLocalIntradayTrade(
   orderId: string,
   exit: {
