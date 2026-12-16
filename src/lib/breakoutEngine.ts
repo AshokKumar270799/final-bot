@@ -13,7 +13,7 @@ import { appendLocalTrade, isPreviousRoundSlotOpen, readLocalTrades } from "./tr
 const DATA_DIR = path.join(process.cwd(), "data");
 const BREAKOUT_STATE_FILE = path.join(DATA_DIR, "breakout-state.json");
 
-const RETEST_TOLERANCE = 0.0025; // 0.25%
+const RETEST_TOLERANCE = 0.005; // 0.50%
 const MAX_BREAKOUT_AGE_CANDLES = 8; // 8 * 15m = 120 trading minutes
 const BREAKOUT_BUFFER_PCT = 0.001; // 0.1% buffer above resistance
 

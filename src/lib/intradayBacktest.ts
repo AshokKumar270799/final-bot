@@ -128,14 +128,13 @@ export async function runIntraday5DayBacktest(days = 5) {
       const adx = niftyAdx[idx] ?? 0;
       const slopePos = e21 > niftyEma21[idx - 1];
       let reg: "Bullish" | "Bearish" | null = null;
-      if (close > e21 && e21 > e50 && slopePos && adx >= 25) reg = "Bullish";
-      else if (close < e21 && e21 < e50 && !slopePos && adx >= 25) reg = "Bearish";
+      if (close > e21 && e21 > e50 && slopePos && adx >= 15) reg = "Bullish";
+      else if (close < e21 && e21 < e50 && !slopePos && adx >= 15) reg = "Bearish";
 
-      if (reg && reg === prevRegime) {
+      if (reg) {
         confirmedDirection = reg === "Bullish" ? "BUY" : "SELL";
         break;
       }
-      prevRegime = reg;
     }
 
     if (confirmedDirection) regimeByDate.set(dateStr, confirmedDirection);
@@ -224,21 +223,15 @@ export async function runIntraday5DayBacktest(days = 5) {
             : intersects && curr.close < breakoutRef && curr.close < curr.open;
         if (!retestOk) continue;
 
-        const prevVwap = calculateVWAP(day5m.slice(0, k));
         const vwap = calculateVWAP(day5m.slice(0, k + 1));
         const r5 = rsi5[k];
         if (Number.isNaN(r5)) continue;
-        if (confirmedDirection === "BUY" && (!(curr.close > vwap && vwap > prevVwap) || r5 < 55 || r5 > 70)) continue;
-        if (confirmedDirection === "SELL" && (!(curr.close < vwap && vwap < prevVwap) || r5 < 30 || r5 > 45)) continue;
-
-        const priorBars = day5m.slice(0, k);
-        const avgVol = priorBars.reduce((s, c) => s + c.volume, 0) / priorBars.length;
-        const rvol = avgVol > 0 ? curr.volume / avgVol : 0;
-        if (rvol < 1.5) continue;
+        if (confirmedDirection === "BUY" && (curr.close <= vwap || r5 < 50 || r5 > 80)) continue;
+        if (confirmedDirection === "SELL" && (curr.close >= vwap || r5 < 20 || r5 > 50)) continue;
 
         const idx15 = c15All.findIndex((c) => new Date(c.date).getTime() >= new Date(curr.date).getTime());
         if (idx15 < 25) continue;
-        if ((adx15[idx15] ?? 0) <= 25) continue;
+        if ((adx15[idx15] ?? 0) <= 15) continue;
         if (confirmedDirection === "BUY" && !(closes15[idx15] > ema21_15[idx15] && ema9_15[idx15] > ema21_15[idx15])) continue;
         if (confirmedDirection === "SELL" && !(closes15[idx15] < ema21_15[idx15] && ema9_15[idx15] < ema21_15[idx15])) continue;
 

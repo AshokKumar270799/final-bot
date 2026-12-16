@@ -151,15 +151,15 @@ export async function runPreMarketScanner(): Promise<ShortlistedStock[]> {
       const ema200 = ema200Arr[lastIdx];
       if (!(close > ema20 && ema20 > ema50 && ema50 > ema200)) continue;
 
-      // Filter 3: Daily RSI(14) 50-70
+      // Filter 3: Daily RSI(14) 45-75
       const rsiArr = calculateRSI(closes, 14);
       const rsi14 = rsiArr[lastIdx];
-      if (Number.isNaN(rsi14) || rsi14 < 50 || rsi14 > 70) continue;
+      if (Number.isNaN(rsi14) || rsi14 < 45 || rsi14 > 75) continue;
 
-      // Filter 4: Relative volume >= 1.5x
+      // Filter 4: Relative volume >= 1.0x
       const avgVol20 = last20.reduce((sum, c) => sum + c.volume, 0) / last20.length;
       const relVolume = avgVol20 > 0 ? daily[lastIdx].volume / avgVol20 : 0;
-      if (relVolume < 1.5) continue;
+      if (relVolume < 1.0) continue;
 
       // Resistance = Highest high of previous 20 completed daily candles
       const resistance20d = Math.max(...last20.map((c) => c.high));

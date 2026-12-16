@@ -214,7 +214,7 @@ export async function runIntradayCycle(): Promise<void> {
       const ema9_15 = calculateEMA(closes15m, 9)[idx15];
       const ema21_15 = calculateEMA(closes15m, 21)[idx15];
       const adx15 = calculateADX(candles15m, 14)[idx15];
-      if (Number.isNaN(adx15) || adx15 <= 25) continue;
+      if (Number.isNaN(adx15) || adx15 <= 15) continue;
 
       if (direction === "BUY" && !(closes15m[idx15] > ema21_15 && ema9_15 > ema21_15)) continue;
       if (direction === "SELL" && !(closes15m[idx15] < ema21_15 && ema9_15 < ema21_15)) continue;
@@ -223,20 +223,14 @@ export async function runIntradayCycle(): Promise<void> {
       const closes5m = today5m.map((c) => c.close);
       const rsi5 = calculateRSI(closes5m, 14)[today5m.length - 2];
       if (Number.isNaN(rsi5)) continue;
-      if (direction === "BUY" && (rsi5 < 55 || rsi5 > 70)) continue;
-      if (direction === "SELL" && (rsi5 < 30 || rsi5 > 45)) continue;
+      if (direction === "BUY" && (rsi5 < 50 || rsi5 > 80)) continue;
+      if (direction === "SELL" && (rsi5 < 20 || rsi5 > 50)) continue;
 
-      const prevVwap = calculateVWAP(today5m.slice(0, -2));
       const vwap = calculateVWAP(today5m.slice(0, -1));
       const completedCandle = today5m[today5m.length - 2];
       const completedClose = completedCandle.close;
-      if (direction === "BUY" && !(completedClose > vwap && vwap > prevVwap)) continue;
-      if (direction === "SELL" && !(completedClose < vwap && vwap < prevVwap)) continue;
-
-      const priorBars = today5m.slice(0, -2);
-      const avgVol = priorBars.reduce((s, c) => s + c.volume, 0) / priorBars.length;
-      const rvol = avgVol > 0 ? completedCandle.volume / avgVol : 0;
-      if (rvol < 1.5) continue;
+      if (direction === "BUY" && completedClose <= vwap) continue;
+      if (direction === "SELL" && completedClose >= vwap) continue;
 
       // Weighted score (25/20/20/15/10/10)
       const score = +(

@@ -1,28 +1,89 @@
 {
   "summary": {
     "testDays": 5,
-    "uniqueShortlistedStocks": 33,
-    "totalClosedTrades": 1,
-    "openAtEnd": 0,
+    "uniqueShortlistedStocks": 62,
+    "totalClosedTrades": 2,
+    "openAtEnd": 4,
     "wins": 0,
-    "losses": 1,
+    "losses": 2,
     "winRatePct": 0,
-    "netPnl": -202.58,
+    "netPnl": -412.91,
     "profitFactor": 0
   },
   "closedTrades": [
     {
-      "symbol": "DRREDDY",
-      "entryDate": "2026-12-08",
-      "entryPrice": 1447,
-      "quantity": 7,
-      "slPrice": 1418.06,
-      "tpPrice": 1533.82,
-      "exitDate": "2026-12-10",
-      "exitPrice": 1418.06,
+      "symbol": "ETERNAL",
+      "entryDate": "2026-12-10",
+      "entryPrice": 408.1,
+      "quantity": 25,
+      "slPrice": 399.94,
+      "tpPrice": 432.59,
+      "exitDate": "2026-12-11",
+      "exitPrice": 399.94,
       "exitReason": "SL",
-      "pnl": -202.58
+      "pnl": -204
+    },
+    {
+      "symbol": "MINDACORP",
+      "entryDate": "2026-12-15",
+      "entryPrice": 803.65,
+      "quantity": 13,
+      "slPrice": 787.58,
+      "tpPrice": 851.87,
+      "exitDate": "2026-12-16",
+      "exitPrice": 787.58,
+      "exitReason": "SL",
+      "pnl": -208.91
     }
   ],
-  "openPositions": []
+  "openPositions": [
+    {
+      "tradeNumber": 2,
+      "symbol": "ZYDUSLIFE",
+      "entryDate": "2026-12-11",
+      "entryPrice": 1254.1,
+      "quantity": 8,
+      "laneAmount": 10000,
+      "totalDeployed": 10000,
+      "slPrice": 1229.02,
+      "tpPrice": 1329.35,
+      "daysHeld": 3
+    },
+    {
+      "tradeNumber": 3,
+      "symbol": "DIACABS",
+      "entryDate": "2026-12-11",
+      "entryPrice": 413.35,
+      "quantity": 25,
+      "laneAmount": 10000,
+      "totalDeployed": 10000,
+      "slPrice": 405.08,
+      "tpPrice": 438.15,
+      "daysHeld": 3
+    },
+    {
+      "tradeNumber": 4,
+      "symbol": "SUNPHARMA",
+      "entryDate": "2026-12-15",
+      "entryPrice": 2001.6,
+      "quantity": 5,
+      "laneAmount": 10000,
+      "totalDeployed": 10000,
+      "slPrice": 1961.57,
+      "tpPrice": 2121.7,
+      "daysHeld": 1
+    },
+    {
+      "tradeNumber": 6,
+      "symbol": "CHOICEIN",
+      "entryDate": "2026-12-16",
+      "entryPrice": 798.45,
+      "quantity": 13,
+      "laneAmount": 10000,
+      "totalDeployed": 10000,
+      "slPrice": 782.48,
+      "tpPrice": 846.36,
+      "daysHeld": 0
+    }
+  ]
 }

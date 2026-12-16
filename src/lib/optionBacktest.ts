@@ -127,8 +127,8 @@ export async function runOptionBacktest(days = 5) {
       const adx = adx15[idx] ?? 0;
       const slopePos = e21 > ema21_15[idx - 1];
       let reg: "Bullish" | "Bearish" | null = null;
-      if (close > e21 && e21 > e50 && slopePos && adx >= 15) reg = "Bullish";
-      else if (close < e21 && e21 < e50 && !slopePos && adx >= 15) reg = "Bearish";
+      if (close > e21 && e21 > e50 && slopePos) reg = "Bullish";
+      else if (close < e21 && e21 < e50 && !slopePos) reg = "Bearish";
 
       if (reg) {
         optionType = reg === "Bullish" ? "CE" : "PE";
@@ -142,7 +142,6 @@ export async function runOptionBacktest(days = 5) {
     const day5m = nifty5m.filter((c) => getIstDateString(new Date(c.date)) === dateStr);
     if (day5m.length < 15) continue;
 
-    const rsi5 = calculateRSI(day5m.map((c) => c.close), 14);
     let dailyTrades = 0;
     const maxPerDay = settings.maxDailyTrades;
 
@@ -153,14 +152,8 @@ export async function runOptionBacktest(days = 5) {
       const mins = getIstMinutes(curr.date);
       if (mins < 9 * 60 + 35 || mins > 14 * 60) continue;
 
-      const r5 = rsi5[k];
-      if (Number.isNaN(r5)) continue;
-
-      if (optionType === "CE" && (r5 < 50 || r5 > 80)) continue;
-      if (optionType === "PE" && (r5 < 20 || r5 > 50)) continue;
-
       const idx15 = nifty15m.findIndex((c) => new Date(c.date).getTime() >= new Date(curr.date).getTime());
-      if (idx15 < 25 || (adx15[idx15] ?? 0) <= 15) continue;
+      if (idx15 < 25) continue;
       if (optionType === "CE" && !(closes15[idx15] > ema21_15[idx15] && ema9_15[idx15] > ema21_15[idx15])) continue;
       if (optionType === "PE" && !(closes15[idx15] < ema21_15[idx15] && ema9_15[idx15] < ema21_15[idx15])) continue;
 

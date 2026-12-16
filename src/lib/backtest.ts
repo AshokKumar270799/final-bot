@@ -180,11 +180,11 @@ export async function run100DayBacktest(overrides?: {
       if (!(close > ema20 && ema20 > ema50 && ema50 > ema200)) continue;
 
       const rsi14 = data.rsi14[prevIdx];
-      if (Number.isNaN(rsi14) || rsi14 < 50 || rsi14 > 70) continue;
+      if (Number.isNaN(rsi14) || rsi14 < 45 || rsi14 > 75) continue;
 
       const avgVol20 = last20.reduce((s, c) => s + c.volume, 0) / 20;
       const relVolume = avgVol20 > 0 ? data.candles[prevIdx].volume / avgVol20 : 0;
-      if (relVolume < 1.5) continue;
+      if (relVolume < 1.0) continue;
 
       const resistance20d = Math.max(...last20.map((c) => c.high));
       const score = scoreCandidate(close, ema20, ema50, ema200, resistance20d, relVolume, rsi14, avgTurnoverCr);
@@ -324,7 +324,7 @@ export async function run100DayBacktest(overrides?: {
         }
 
         const res = st.resistance;
-        const intersects = curr.low <= res * 1.0025 && curr.high >= res * 0.9975;
+        const intersects = curr.low <= res * 1.005 && curr.high >= res * 0.995;
         if (intersects && curr.close > res && curr.close > curr.open && isWithinCombinedEntryWindow(curr.date)) {
           if (nextTradeNumber > 10 && openPositions.some((p) => p.tradeNumber === nextTradeNumber - 10)) {
             break;

@@ -1,14 +1,14 @@
 {
   "summary": {
     "testDays": 5,
-    "totalTrades": 5,
-    "tpHits": 0,
-    "slHits": 3,
+    "totalTrades": 7,
+    "tpHits": 1,
+    "slHits": 4,
     "forceExits": 2,
-    "winRatePct": 0,
-    "profitFactor": 0,
+    "winRatePct": 14.29,
+    "profitFactor": 1.3,
     "maxDrawdown": 3474,
-    "netPnl": -3461.25
+    "netPnl": 1377.75
   },
   "trades": [
     {
@@ -85,11 +85,43 @@
       "tradedAmount": 11606.25,
       "slPrice": 139.28,
       "tpPrice": 201.18,
-      "exitTime": "2026-12-16T04:55:00.000Z",
-      "exitPrice": 154.75,
-      "closedAmount": 11606.25,
+      "exitTime": "2026-12-16T06:50:00.000Z",
+      "exitPrice": 201.18,
+      "closedAmount": 15088.5,
+      "exitReason": "TP",
+      "pnl": 3482.25
+    },
+    {
+      "symbol": "NIFTY_25700_PE",
+      "optionType": "PE",
+      "date": "2026-12-16",
+      "entryTime": "2026-12-16T06:55:00.000Z",
+      "entryPrice": 154.15,
+      "quantity": 75,
+      "tradedAmount": 11561.25,
+      "slPrice": 138.74,
+      "tpPrice": 200.4,
+      "exitTime": "2026-12-16T07:35:00.000Z",
+      "exitPrice": 138.74,
+      "closedAmount": 10405.5,
+      "exitReason": "SL",
+      "pnl": -1155.75
+    },
+    {
+      "symbol": "NIFTY_25700_PE",
+      "optionType": "PE",
+      "date": "2026-12-16",
+      "entryTime": "2026-12-16T07:40:00.000Z",
+      "entryPrice": 154.34,
+      "quantity": 75,
+      "tradedAmount": 11575.5,
+      "slPrice": 138.91,
+      "tpPrice": 200.64,
+      "exitTime": "2026-12-16T09:40:00.000Z",
+      "exitPrice": 187.84,
+      "closedAmount": 14088,
       "exitReason": "EOD_SQUAREOFF",
-      "pnl": 0
+      "pnl": 2512.5
     }
   ]
 }

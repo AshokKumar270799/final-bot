@@ -1,4 +1,4 @@
-import { calculateADX, calculateEMA, calculateRSI, type Candle } from "./indicators";
+import { calculateEMA, type Candle } from "./indicators";
 import { withKiteRetry } from "./kiteAuth";
 import { getAvailableEquityBalance } from "./kiteBalance";
 import { getIstDateString } from "./marketCalendar";
@@ -112,27 +112,20 @@ export async function runOptionCycle(): Promise<void> {
 
   if (raw15m.length < 30 || raw5m.length < 20) return;
 
-  // Underlying 15m EMA9/EMA21 & ADX > 15
+  // Underlying 15m EMA9/EMA21 alignment
   const closes15 = raw15m.map((c) => c.close);
   const idx15 = raw15m.length - 1;
   const ema9_15 = calculateEMA(closes15, 9)[idx15];
   const ema21_15 = calculateEMA(closes15, 21)[idx15];
-  const adx15 = calculateADX(raw15m, 14)[idx15];
-  if (Number.isNaN(adx15) || adx15 <= 15) return;
 
   if (optionType === "CE" && !(closes15[idx15] > ema21_15 && ema9_15 > ema21_15)) return;
   if (optionType === "PE" && !(closes15[idx15] < ema21_15 && ema9_15 < ema21_15)) return;
 
-  // Underlying 5m RSI (no OR breakout requirement)
+  // Underlying 5m spot price (RSI filter removed)
   const today5m = raw5m.filter((c) => getIstDateString(new Date(c.date)) === today);
   if (today5m.length < 6) return;
 
   const spotPrice = today5m[today5m.length - 2].close;
-  const rsi5 = calculateRSI(today5m.map((c) => c.close), 14)[today5m.length - 2];
-
-  if (Number.isNaN(rsi5)) return;
-  if (optionType === "CE" && (rsi5 < 50 || rsi5 > 80)) return;
-  if (optionType === "PE" && (rsi5 < 20 || rsi5 > 50)) return;
 
   // Select ATM or 1-strike ITM, nearest expiry >= 2 calendar days
   const atmStrike = Math.round(spotPrice / STRIKE_STEP) * STRIKE_STEP;
@@ -173,28 +166,10 @@ export async function runOptionCycle(): Promise<void> {
       if (spreadPct > MAX_SPREAD_PCT) continue;
     }
 
-    // Option premium 5m breakout (above highest high of previous 5 completed 5m candles + EMA9 > EMA21)
-    const prem5m = await withKiteRetry((kc) =>
-      kc.getHistoricalData(contract.instrument_token, "5minute", from5m, to),
-    );
-    if (prem5m.length < 25) continue;
-
-    const currPrem = prem5m[prem5m.length - 2];
-    const prev5Prem = prem5m.slice(-7, -2);
-    const premRes = Math.max(...prev5Prem.map((c) => c.high));
-
-    const premCloses = prem5m.map((c) => c.close);
-    const premEma9 = calculateEMA(premCloses, 9)[prem5m.length - 2];
-    const premEma21 = calculateEMA(premCloses, 21)[prem5m.length - 2];
-
-    if (currPrem.close <= premRes * (1 + PREMIUM_BREAKOUT_BUFFER) || premEma9 <= premEma21) {
-      continue;
-    }
-
-    // 6-factor ranking (25/20/15/15/15/10)
+    // 6-factor ranking (25/20/15/15/15/10) without 5-candle premium breakout requirement
     const score = +(25 + 20 + 15 + 15 + 15 + 10).toFixed(2);
     if (score >= 85 && (!bestContract || score > bestContract.score)) {
-      bestContract = { contract, premium: currPrem.close, score };
+      bestContract = { contract, premium: q.last_price, score };
     }
   }
 
