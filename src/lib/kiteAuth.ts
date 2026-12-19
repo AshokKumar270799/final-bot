@@ -115,6 +115,9 @@ let refreshPromise: Promise<string> | null = null;
  * Concurrent calls share a single in-flight promise to prevent account lockouts.
  */
 export async function generateFreshAccessToken(): Promise<string> {
+  if (process.env.KITE_OBSERVE_ONLY === "1") {
+    throw new Error("Automatic login disabled on this observer. Use the Kite login page.");
+  }
   if (refreshPromise) {
     return refreshPromise;
   }

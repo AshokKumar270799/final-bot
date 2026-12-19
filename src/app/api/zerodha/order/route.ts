@@ -24,6 +24,9 @@ type OrderRequestBody = {
 };
 
 export async function POST(request: Request) {
+  if (process.env.KITE_OBSERVE_ONLY === "1") {
+    return Response.json({ error: "Order operations disabled on observer" }, { status: 403 });
+  }
   let body: OrderRequestBody;
   try {
     body = (await request.json()) as OrderRequestBody;
@@ -187,6 +190,9 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (process.env.KITE_OBSERVE_ONLY === "1") {
+    return Response.json({ error: "Order operations disabled on observer" }, { status: 403 });
+  }
   const { searchParams } = new URL(request.url);
   let orderId = searchParams.get("order_id")?.trim();
   let variety = (searchParams.get("variety")?.trim() ?? "regular") as "regular" | "amo" | "co" | "iceberg" | "auction";

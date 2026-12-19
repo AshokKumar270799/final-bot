@@ -1,0 +1,19 @@
+steps:
+  - name: node:24-bookworm
+    entrypoint: bash
+    env: [NEXT_TELEMETRY_DISABLED=1, KITE_OBSERVE_ONLY=1]
+    args:
+      - -ec
+      - |
+        npm ci --no-audit --no-fund
+        npm run build
+        cp -r public .next/standalone/
+        cp -r .next/static .next/standalone/.next/
+        cp -r data .next/standalone/
+        tar -czf /workspace/observer.tgz -C .next/standalone .
+artifacts:
+  objects:
+    location: gs://$PROJECT_ID-kite-build/$BUILD_ID/
+    paths: [observer.tgz]
+options:
+  logging: CLOUD_LOGGING_ONLY
