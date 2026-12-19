@@ -1,5 +1,6 @@
 import { calculateEMA, type Candle } from "./indicators";
 import { withKiteRetry } from "./kiteAuth";
+import { logger, logSubmission } from "./logger";
 import { getAvailableEquityBalance } from "./kiteBalance";
 import { getIstDateString } from "./marketCalendar";
 import { getConfirmedIntradayRegime } from "./marketRegime";
@@ -77,12 +78,12 @@ export async function runOptionCycle(): Promise<void> {
   const mins = getIstMinutes();
   // Entry window: 09:35 - 14:00 IST
   if (mins < 9 * 60 + 35 || mins > 14 * 60) {
-    return;
+    return logger.info("OptionEngine", "ENTRY_SKIPPED", { reason: "outside_entry_window" });
   }
 
   const regime = await getConfirmedIntradayRegime();
   if (!regime) {
-    return;
+    return logger.info("OptionEngine", "ENTRY_SKIPPED", { reason: "regime_unconfirmed" });
   }
 
   const optionType: "CE" | "PE" = regime === "Bullish" ? "CE" : "PE";
@@ -96,7 +97,7 @@ export async function runOptionCycle(): Promise<void> {
   const openCount = trades.filter((t) => t.status === "PLACED").length;
 
   if (dailyCount >= settings.maxDailyTrades || openCount >= settings.maxOpenTrades) {
-    return;
+    return logger.info("OptionEngine", "ENTRY_SKIPPED", { reason: "trade_limit", dailyCount, openCount });
   }
 
   const nseMap = await getNseInstrumentMap();
@@ -110,7 +111,7 @@ export async function runOptionCycle(): Promise<void> {
     withKiteRetry((kc) => kc.getHistoricalData(niftyToken, "5minute", from5m, to)),
   ]);
 
-  if (raw15m.length < 30 || raw5m.length < 20) return;
+  if (raw15m.length < 30 || raw5m.length < 20) return logger.info("OptionEngine", "ENTRY_SKIPPED", { reason: "history" });
 
   // Underlying 15m EMA9/EMA21 alignment
   const closes15 = raw15m.map((c) => c.close);
@@ -118,12 +119,12 @@ export async function runOptionCycle(): Promise<void> {
   const ema9_15 = calculateEMA(closes15, 9)[idx15];
   const ema21_15 = calculateEMA(closes15, 21)[idx15];
 
-  if (optionType === "CE" && !(closes15[idx15] > ema21_15 && ema9_15 > ema21_15)) return;
-  if (optionType === "PE" && !(closes15[idx15] < ema21_15 && ema9_15 < ema21_15)) return;
+  if (optionType === "CE" && !(closes15[idx15] > ema21_15 && ema9_15 > ema21_15)) return logger.info("OptionEngine", "ENTRY_SKIPPED", { reason: "ce_trend" });
+  if (optionType === "PE" && !(closes15[idx15] < ema21_15 && ema9_15 < ema21_15)) return logger.info("OptionEngine", "ENTRY_SKIPPED", { reason: "pe_trend" });
 
   // Underlying 5m spot price (RSI filter removed)
   const today5m = raw5m.filter((c) => getIstDateString(new Date(c.date)) === today);
-  if (today5m.length < 6) return;
+  if (today5m.length < 6) return logger.info("OptionEngine", "ENTRY_SKIPPED", { reason: "session_history" });
 
   const spotPrice = today5m[today5m.length - 2].close;
 
@@ -144,7 +145,7 @@ export async function runOptionCycle(): Promise<void> {
     )
     .sort((a, b) => a.expiry.getTime() - b.expiry.getTime());
 
-  if (eligibleContracts.length === 0) return;
+  if (eligibleContracts.length === 0) return logger.info("OptionEngine", "ENTRY_SKIPPED", { reason: "no_eligible_contract" });
 
   const nearestExpiry = eligibleContracts[0].expiry.getTime();
   const candidates = eligibleContracts.filter((c) => c.expiry.getTime() === nearestExpiry);
@@ -173,11 +174,11 @@ export async function runOptionCycle(): Promise<void> {
     }
   }
 
-  if (!bestContract) return;
+  if (!bestContract) return logger.info("OptionEngine", "ENTRY_SKIPPED", { reason: "no_liquid_contract" });
 
   const { contract, premium } = bestContract;
   const openSymbols = new Set(trades.filter((t) => t.status === "PLACED").map((t) => t.tradingsymbol));
-  if (openSymbols.has(contract.tradingsymbol)) return;
+  if (openSymbols.has(contract.tradingsymbol)) return logger.info("OptionEngine", "ENTRY_SKIPPED", { reason: "already_open" });
 
   const nextTradeNumber =
     trades.reduce((max, item) => Math.max(max, item.trade_number ?? 0), 0) + 1;
@@ -189,18 +190,14 @@ export async function runOptionCycle(): Promise<void> {
   const maxAllowed = +(plrs.finalAllocation * 1.05).toFixed(2);
 
   if (orderValue < plrs.finalAllocation || orderValue > maxAllowed) {
-    console.warn(
-      `[OptionEngine] Skipping ${contract.tradingsymbol}: order value ₹${orderValue} outside [₹${plrs.finalAllocation}, ₹${maxAllowed}].`,
-    );
-    return;
+    return logger.info("OptionEngine", "ENTRY_SKIPPED", { reason: "sizing", symbol: contract.tradingsymbol, orderValue, maxAllowed });
   }
 
   const requiredCash = +(orderValue * 1.002).toFixed(2);
   const available = await getAvailableEquityBalance();
 
   if (available < requiredCash) {
-    console.warn(`[OptionEngine] Insufficient balance: ₹${available} < ₹${requiredCash}`);
-    return;
+    return logger.info("OptionEngine", "ENTRY_SKIPPED", { reason: "balance", symbol: contract.tradingsymbol, requiredCash });
   }
 
   const slPct = settings.slPercent / 100;
@@ -208,7 +205,10 @@ export async function runOptionCycle(): Promise<void> {
   const slPrice = +(premium * (1 - slPct)).toFixed(2);
   const tpPrice = +(premium * (1 + tpPct)).toFixed(2);
 
-  const order = await withKiteRetry((kc) =>
+  const order = await logSubmission("OptionEngine", {
+    action: "ENTRY", symbol: contract.tradingsymbol, quantity: quantity, side: "BUY",
+    referencePrice: premium, slPrice, tpPrice,
+  }, () => withKiteRetry((kc) =>
     kc.placeOrder("regular", {
       exchange: "NFO",
       tradingsymbol: contract.tradingsymbol,
@@ -218,7 +218,7 @@ export async function runOptionCycle(): Promise<void> {
       order_type: "MARKET",
       market_protection: -1,
     } as Parameters<typeof kc.placeOrder>[1]),
-  );
+  ));
 
   await appendLocalOptionTrade({
     order_id: order.order_id,
@@ -238,5 +238,13 @@ export async function runOptionCycle(): Promise<void> {
     created_at: new Date().toISOString(),
   });
 
-  console.log(`[OptionEngine] Entered BUY ${contract.tradingsymbol} x${quantity} @ ₹${premium} (SL: ₹${slPrice}, TP: ₹${tpPrice})`);
+  logger.info("OptionEngine", "ENTRY_RECORDED_LOCALLY", {
+    symbol: contract.tradingsymbol,
+    optionType,
+    quantity,
+    premium,
+    slPrice,
+    tpPrice,
+    orderId: order.order_id,
+  });
 }

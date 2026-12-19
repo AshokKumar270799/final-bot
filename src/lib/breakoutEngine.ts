@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { withKiteRetry } from "./kiteAuth";
+import { logger, logSubmission, errorFields, decisionLog } from "./logger";
 import { calculateBoundedQuantity, getAvailableEquityBalance } from "./kiteBalance";
 import { isWithinEntryWindowIST } from "./kiteMonitor";
 import { isBullishRegimeConfirmed } from "./marketRegime";
@@ -64,11 +65,13 @@ function getTodayIstDateString(): string {
 export async function runBreakoutRetestCycle(): Promise<void> {
   const confirmedBullish = await isBullishRegimeConfirmed();
   if (!confirmedBullish) {
+    logger.info("BreakoutEngine", "BULLISH_REGIME_UNCONFIRMED");
     return;
   }
 
   const shortlist = await readShortlist();
   if (shortlist.length === 0) {
+    logger.info("BreakoutEngine", "EMPTY_SHORTLIST");
     return;
   }
 
@@ -99,16 +102,21 @@ export async function runBreakoutRetestCycle(): Promise<void> {
   const to = new Date();
   const from = new Date(to.getTime() - 3 * 24 * 60 * 60 * 1000);
 
+  const decisions = decisionLog("BreakoutEngine");
   for (const stock of shortlist) {
     try {
       if (openSymbols.has(stock.tradingsymbol.toUpperCase())) {
+        decisions.skip(stock.tradingsymbol, "already_open");
         continue;
       }
 
       const candles = await withKiteRetry((kc) =>
         kc.getHistoricalData(stock.instrument_token, "15minute", from, to),
       );
-      if (candles.length < 4) continue;
+      if (candles.length < 4) {
+        decisions.skip(stock.tradingsymbol, "history");
+        continue;
+      }
 
       // Use completed 15-minute candles only (exclude the currently forming last candle)
       const prev = candles[candles.length - 3];
@@ -133,17 +141,25 @@ export async function runBreakoutRetestCycle(): Promise<void> {
             candlesSinceBreakout: 0,
             entered: false,
           };
+          logger.info("BreakoutEngine", "Swing breakout detected", {
+            symbol: stock.tradingsymbol,
+            resistance,
+            close: curr.close,
+          });
         }
+        decisions.skip(stock.tradingsymbol, "pending_breakout_or_retest");
         continue;
       }
 
       if (existing.entered) {
+        decisions.skip(stock.tradingsymbol, "already_entered");
         continue;
       }
 
       existing.candlesSinceBreakout += 1;
       if (existing.candlesSinceBreakout > MAX_BREAKOUT_AGE_CANDLES) {
         delete states[stock.tradingsymbol];
+        decisions.skip(stock.tradingsymbol, "expired");
         continue;
       }
 
@@ -156,20 +172,23 @@ export async function runBreakoutRetestCycle(): Promise<void> {
       const bullishCandle = curr.close > curr.open;
 
       if (!intersectsBand || !closesAboveResistance || !bullishCandle) {
+        decisions.skip(stock.tradingsymbol, "retest");
         continue;
       }
 
       // Step 4: Entry window + Capital & Risk validations
       if (!isWithinEntryWindowIST()) {
+        decisions.skip(stock.tradingsymbol, "entry_window");
         continue;
       }
       if (dailyTradesCount >= swing.maxDailyTrades || openTradesCount >= swing.maxOpenTrades) {
+        decisions.skip(stock.tradingsymbol, "trade_limit");
         continue;
       }
 
       const slotCheck = await isPreviousRoundSlotOpen();
       if (slotCheck.blocked) {
-        console.warn(
+        logger.warn("BreakoutEngine",
           `[BreakoutEngine] Skipping ${stock.tradingsymbol}: Trade #${slotCheck.nextTradeNumber} blocked while Trade #${slotCheck.blockingTradeNumber} is still open.`,
         );
         break;
@@ -179,18 +198,20 @@ export async function runBreakoutRetestCycle(): Promise<void> {
       const plrs = await getPlrsAllocation(slotCheck.nextTradeNumber, swing.tradeAmount);
       const sizing = calculateBoundedQuantity(plrs.finalAllocation, entryPrice);
       if (!sizing.ok) {
-        console.warn(
+        logger.warn("BreakoutEngine",
           `[BreakoutEngine] Skipping ${stock.tradingsymbol}: order value ₹${sizing.orderValue} outside [₹${sizing.minAmount}, ₹${sizing.maxAmount}].`,
         );
+        decisions.skip(stock.tradingsymbol, "sizing");
         continue;
       }
 
       const quantity = sizing.quantity;
       const requiredWithBuffer = +(sizing.orderValue * 1.002).toFixed(2);
       if (remainingBalance < requiredWithBuffer) {
-        console.warn(
+        logger.warn("BreakoutEngine",
           `[BreakoutEngine] Skipping ${stock.tradingsymbol}: insufficient balance (available ₹${remainingBalance.toFixed(2)}, required ₹${requiredWithBuffer.toFixed(2)}).`,
         );
+        decisions.skip(stock.tradingsymbol, "balance");
         continue;
       }
       const slPrice = +(entryPrice * (1 - swing.slPercent / 100)).toFixed(2);
@@ -198,7 +219,10 @@ export async function runBreakoutRetestCycle(): Promise<void> {
       const tpPercent = Math.max(swing.tpPercent, swing.slPercent * 3);
       const tpPrice = +(entryPrice * (1 + tpPercent / 100)).toFixed(2);
 
-      const order = await withKiteRetry((kc) =>
+      const order = await logSubmission("BreakoutEngine", {
+        action: "ENTRY", symbol: stock.tradingsymbol, quantity: quantity, side: "BUY",
+        referencePrice: entryPrice, slPrice, tpPrice,
+      }, () => withKiteRetry((kc) =>
         kc.placeOrder("regular", {
           exchange: "NSE",
           tradingsymbol: stock.tradingsymbol,
@@ -208,7 +232,7 @@ export async function runBreakoutRetestCycle(): Promise<void> {
           order_type: "MARKET",
           market_protection: -1,
         } as Parameters<typeof kc.placeOrder>[1]),
-      );
+      ));
 
       await appendLocalTrade({
         order_id: order.order_id,
@@ -234,16 +258,19 @@ export async function runBreakoutRetestCycle(): Promise<void> {
       openTradesCount += 1;
       remainingBalance = +(remainingBalance - requiredWithBuffer).toFixed(2);
 
-      console.log(
-        `[BreakoutEngine] Entered ${stock.tradingsymbol} x${quantity} @ ₹${entryPrice} (SL: ₹${slPrice}, TP: ₹${tpPrice})`,
-      );
+      logger.info("BreakoutEngine", "ENTRY_RECORDED_LOCALLY", {
+        symbol: stock.tradingsymbol,
+        quantity,
+        entryPrice,
+        slPrice,
+        tpPrice,
+        orderId: order.order_id,
+      });
     } catch (err) {
-      console.error(
-        `[BreakoutEngine] Error processing ${stock.tradingsymbol}:`,
-        err instanceof Error ? err.message : err,
-      );
+      logger.error("BreakoutEngine", "SYMBOL_PROCESSING_FAILED", { symbol: stock.tradingsymbol, ...errorFields(err) });
     }
   }
 
+  decisions.report();
   await writeBreakoutStates(states);
 }

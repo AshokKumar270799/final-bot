@@ -2,103 +2,103 @@
   "history": [
     {
       "regime": "Bearish",
-      "benchmarkClose": 25690.85,
-      "ema21": 25805.16,
-      "ema50": 25841.56,
+      "benchmarkClose": 25556.45,
+      "ema21": 25621.75,
+      "ema50": 25710.5,
       "ema21SlopePositive": false,
-      "adx": 26.42,
+      "adx": 38.21,
       "breadthPercent": 65,
-      "evaluatedAt": "2026-12-16T07:00:00.531Z"
+      "evaluatedAt": "2026-12-17T06:00:00.118Z"
     },
     {
       "regime": "Bearish",
-      "benchmarkClose": 25703.55,
-      "ema21": 25795.92,
-      "ema50": 25836.14,
+      "benchmarkClose": 25576.6,
+      "ema21": 25617.83,
+      "ema50": 25705.33,
       "ema21SlopePositive": false,
-      "adx": 27.72,
+      "adx": 37.56,
       "breadthPercent": 65,
-      "evaluatedAt": "2026-12-16T07:15:00.699Z"
+      "evaluatedAt": "2026-12-17T06:15:00.117Z"
     },
     {
-      "regime": "Bearish",
-      "benchmarkClose": 25707.95,
-      "ema21": 25769.69,
-      "ema50": 25817.92,
-      "ema21SlopePositive": false,
-      "adx": 29.46,
+      "regime": "Transitioning",
+      "benchmarkClose": 25619.65,
+      "ema21": 25617.76,
+      "ema50": 25701.86,
+      "ema21SlopePositive": true,
+      "adx": 35.7,
       "breadthPercent": 65,
-      "evaluatedAt": "2026-12-16T08:15:00.431Z"
+      "evaluatedAt": "2026-12-17T06:30:00.224Z"
     },
     {
-      "regime": "Bearish",
-      "benchmarkClose": 25692.25,
-      "ema21": 25762.69,
-      "ema50": 25813.01,
-      "ema21SlopePositive": false,
-      "adx": 29.8,
+      "regime": "Sideways",
+      "benchmarkClose": 25662.55,
+      "ema21": 25632.73,
+      "ema50": 25673.95,
+      "ema21SlopePositive": true,
+      "adx": 16.16,
       "breadthPercent": 65,
-      "evaluatedAt": "2026-12-16T08:30:00.326Z"
+      "evaluatedAt": "2026-12-18T03:45:00.129Z"
     },
     {
-      "regime": "Bearish",
-      "benchmarkClose": 25665,
-      "ema21": 25753.72,
-      "ema50": 25807.16,
+      "regime": "Sideways",
+      "benchmarkClose": 25589.9,
+      "ema21": 25628.84,
+      "ema50": 25670.67,
       "ema21SlopePositive": false,
-      "adx": 30.77,
+      "adx": 16.32,
       "breadthPercent": 65,
-      "evaluatedAt": "2026-12-16T08:45:00.721Z"
+      "evaluatedAt": "2026-12-18T04:00:00.200Z"
     },
     {
-      "regime": "Bearish",
-      "benchmarkClose": 25691.25,
-      "ema21": 25747.95,
-      "ema50": 25802.58,
+      "regime": "Sideways",
+      "benchmarkClose": 25561.75,
+      "ema21": 25622.84,
+      "ema50": 25666.44,
       "ema21SlopePositive": false,
-      "adx": 31.72,
+      "adx": 16.78,
       "breadthPercent": 65,
-      "evaluatedAt": "2026-12-16T09:00:00.413Z"
+      "evaluatedAt": "2026-12-18T04:15:00.349Z"
     },
     {
-      "regime": "Bearish",
-      "benchmarkClose": 25663.25,
-      "ema21": 25740.32,
-      "ema50": 25797.15,
-      "ema21SlopePositive": false,
-      "adx": 32.16,
+      "regime": "Sideways",
+      "benchmarkClose": 25625.85,
+      "ema21": 25623.06,
+      "ema50": 25664.83,
+      "ema21SlopePositive": true,
+      "adx": 15.68,
       "breadthPercent": 65,
-      "evaluatedAt": "2026-12-16T09:15:00.814Z"
+      "evaluatedAt": "2026-12-18T04:30:00.115Z"
     },
     {
-      "regime": "Bearish",
-      "benchmarkClose": 25677.4,
-      "ema21": 25734.62,
-      "ema50": 25792.46,
-      "ema21SlopePositive": false,
-      "adx": 32.65,
+      "regime": "Sideways",
+      "benchmarkClose": 25639.2,
+      "ema21": 25624.47,
+      "ema50": 25663.84,
+      "ema21SlopePositive": true,
+      "adx": 14.86,
       "breadthPercent": 65,
-      "evaluatedAt": "2026-12-16T09:30:01.044Z"
+      "evaluatedAt": "2026-12-18T04:45:00.218Z"
     },
     {
-      "regime": "Bearish",
-      "benchmarkClose": 25658.1,
-      "ema21": 25727.64,
-      "ema50": 25787.18,
-      "ema21SlopePositive": false,
-      "adx": 32.89,
+      "regime": "Sideways",
+      "benchmarkClose": 25652.1,
+      "ema21": 25626.9,
+      "ema50": 25663.32,
+      "ema21SlopePositive": true,
+      "adx": 14.21,
       "breadthPercent": 65,
-      "evaluatedAt": "2026-12-16T09:45:02.217Z"
+      "evaluatedAt": "2026-12-18T05:00:00.102Z"
     },
     {
-      "regime": "Bearish",
-      "benchmarkClose": 25656.45,
-      "ema21": 25721.02,
-      "ema50": 25781.99,
-      "ema21SlopePositive": false,
-      "adx": 33.5,
+      "regime": "Sideways",
+      "benchmarkClose": 25705.15,
+      "ema21": 25634.01,
+      "ema50": 25664.97,
+      "ema21SlopePositive": true,
+      "adx": 14.36,
       "breadthPercent": 65,
-      "evaluatedAt": "2026-12-16T10:00:00.604Z"
+      "evaluatedAt": "2026-12-18T05:15:00.187Z"
     }
   ],
   "confirmedBullish": false

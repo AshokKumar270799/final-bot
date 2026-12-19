@@ -1,3 +1,4 @@
+import { logger, scheduled } from "./logger";
 import cron from "node-cron";
 import { runBreakoutRetestCycle } from "./breakoutEngine";
 import { runIntradayCycle } from "./intradayEngine";
@@ -23,81 +24,84 @@ export function startKiteTokenScheduler(): void {
 
   cron.schedule(
     "30 8 * * 1-5",
-    async () => {
-      if (!(await isTradingDayIST())) return;
+    scheduled("auth", async () => {
+      if (!(await isTradingDayIST())) return logger.info("Scheduler", "NON_TRADING_DAY");
       if (isRefreshing) {
+        logger.warn("Scheduler", "REFRESH_ALREADY_RUNNING");
         return;
       }
       isRefreshing = true;
       try {
+        logger.info("Scheduler", "STEP_STARTED", { step: "generateFreshAccessToken" });
         await generateFreshAccessToken();
-      } catch (err) {
-        console.error("[KiteCron] Scheduled token refresh failed:", err);
+        logger.info("Scheduler", "STEP_RETURNED", { step: "generateFreshAccessToken" });
       } finally {
         isRefreshing = false;
       }
-    },
+    }),
     { timezone: "Asia/Kolkata" },
   );
 
-  console.log("[KiteCron] Pre-market token refresh scheduled for 08:30 IST (Mon-Fri).");
+  logger.info("Scheduler", "Pre-market token refresh scheduled for 08:30 IST (Mon-Fri).");
 
   cron.schedule(
     "45 8 * * 1-5",
-    async () => {
-      if (!(await isTradingDayIST())) return;
-      try {
-        await runPreMarketScanner();
-      } catch (err) {
-        console.error("[KiteCron] Pre-market scanner failed:", err);
-      }
-    },
+    scheduled("scanner", async () => {
+      if (!(await isTradingDayIST())) return logger.info("Scheduler", "NON_TRADING_DAY");
+      logger.info("Scheduler", "STEP_STARTED", { step: "runPreMarketScanner" });
+      await runPreMarketScanner();
+      logger.info("Scheduler", "STEP_RETURNED", { step: "runPreMarketScanner" });
+    }),
     { timezone: "Asia/Kolkata" },
   );
 
   cron.schedule(
     "16 9 * * 1-5",
-    async () => {
+    scheduled("market_check", async () => {
+      logger.info("Scheduler", "STEP_STARTED", { step: "verifyMarketOpenToday" });
       await verifyMarketOpenToday();
-    },
+      logger.info("Scheduler", "STEP_RETURNED", { step: "verifyMarketOpenToday" });
+    }),
     { timezone: "Asia/Kolkata" },
   );
 
   cron.schedule(
     "0 7 1 * *",
-    async () => {
+    scheduled("holidays", async () => {
+      logger.info("Scheduler", "STEP_STARTED", { step: "refreshHolidaysFromNse" });
       await refreshHolidaysFromNse();
-    },
+      logger.info("Scheduler", "STEP_RETURNED", { step: "refreshHolidaysFromNse" });
+    }),
     { timezone: "Asia/Kolkata" },
   );
 
   cron.schedule(
     "*/15 9-15 * * 1-5",
-    async () => {
+    scheduled("swing", async () => {
       if (!(await isTradingDayIST()) || !isWithinMarketHoursIST()) return;
-      try {
-        await evaluateMarketRegime();
-        await runBreakoutRetestCycle();
-      } catch (err) {
-        console.error("[KiteCron] 15m strategy cycle failed:", err);
-      }
-    },
+      logger.info("Scheduler", "STEP_STARTED", { step: "evaluateMarketRegime" });
+      await evaluateMarketRegime();
+      logger.info("Scheduler", "STEP_RETURNED", { step: "evaluateMarketRegime" });
+      logger.info("Scheduler", "STEP_STARTED", { step: "runBreakoutRetestCycle" });
+      await runBreakoutRetestCycle();
+      logger.info("Scheduler", "STEP_RETURNED", { step: "runBreakoutRetestCycle" });
+    }),
     { timezone: "Asia/Kolkata" },
   );
 
   cron.schedule(
     "*/5 9-15 * * 1-5",
-    async () => {
+    scheduled("intraday_options", async () => {
       if (!(await isTradingDayIST()) || !isWithinMarketHoursIST()) return;
-      try {
-        await runIntradayCycle();
-        await runOptionCycle();
-      } catch (err) {
-        console.error("[KiteCron] 5m Intraday/Option cycle failed:", err);
-      }
-    },
+      logger.info("Scheduler", "STEP_STARTED", { step: "runIntradayCycle" });
+      await runIntradayCycle();
+      logger.info("Scheduler", "STEP_RETURNED", { step: "runIntradayCycle" });
+      logger.info("Scheduler", "STEP_STARTED", { step: "runOptionCycle" });
+      await runOptionCycle();
+      logger.info("Scheduler", "STEP_RETURNED", { step: "runOptionCycle" });
+    }),
     { timezone: "Asia/Kolkata" },
   );
 
-  console.log("[KiteCron] Pre-market scanner (08:45 IST), 15m Swing, and 5m Intraday cycles scheduled.");
+  logger.info("Scheduler", "Pre-market scanner (08:45 IST), 15m Swing, and 5m Intraday cycles scheduled.");
 }

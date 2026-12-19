@@ -1,3 +1,4 @@
+import { logger, errorFields } from "./logger";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
@@ -78,9 +79,9 @@ export async function refreshHolidaysFromNse(): Promise<void> {
     }
 
     await writeHolidays(existing);
-    console.log(`[MarketCalendar] Synced ${existing.size} NSE holiday dates.`);
-  } catch {
-    // Silent fallback to local data/holidays.json
+    logger.info("Calendar", "HOLIDAYS_SYNCED", { count: existing.size });
+  } catch (err) {
+    logger.warn("Calendar", "HOLIDAY_SYNC_FAILED_USING_LOCAL_DATA", errorFields(err));
   }
 }
 
@@ -117,13 +118,13 @@ export async function verifyMarketOpenToday(): Promise<boolean> {
       cachedClosedDate = today;
       holidays.add(today);
       await writeHolidays(holidays);
-      console.log(`[MarketCalendar] No NIFTY 50 candle for ${today}. Marked as market holiday.`);
+      logger.warn("Calendar", "NO_CANDLE_MARKED_HOLIDAY", { date: today });
       return false;
     }
 
     return true;
   } catch (err) {
-    console.error("[MarketCalendar] Live market check failed:", err instanceof Error ? err.message : err);
+    logger.error("Calendar", "MARKET_CHECK_FAILED_ASSUMING_OPEN", errorFields(err));
     return true;
   }
 }

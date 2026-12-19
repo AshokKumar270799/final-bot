@@ -1,3 +1,4 @@
+import { logger, errorFields } from "./logger";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
@@ -78,6 +79,7 @@ export async function evaluateMarketRegime(breadthPercent = 65): Promise<RegimeS
     }));
 
     if (candles.length < 60) {
+      logger.warn("Regime", "INSUFFICIENT_HISTORY", { candles: candles.length });
       const state = await readRegimeState();
       return { ...state, confirmedBullish: false };
     }
@@ -131,9 +133,10 @@ export async function evaluateMarketRegime(breadthPercent = 65): Promise<RegimeS
 
     const nextState: RegimeState = { history, confirmedBullish };
     await writeRegimeState(nextState);
+    logger.info("Regime", "REGIME_EVALUATED", { ...evaluation, confirmedBullish });
     return nextState;
   } catch (err) {
-    console.error("[MarketRegime] Evaluation error:", err instanceof Error ? err.message : err);
+    logger.error("Regime", "EVALUATION_FAILED_USING_PREVIOUS_STATE", errorFields(err));
     const prevState = await readRegimeState();
     return { ...prevState, confirmedBullish: false };
   }

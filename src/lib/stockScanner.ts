@@ -1,3 +1,4 @@
+import { logger, errorFields, decisionLog } from "./logger";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
@@ -105,8 +106,10 @@ export async function runPreMarketScanner(): Promise<ShortlistedStock[]> {
   const to = new Date();
   const from = new Date(to.getTime() - 365 * 24 * 60 * 60 * 1000); // ~250+ trading days
 
+  const decisions = decisionLog("Scanner");
   for (const inst of universe) {
     if (restricted.has(inst.tradingsymbol)) {
+      decisions.skip(inst.tradingsymbol, "restricted");
       continue;
     }
 
@@ -126,21 +129,30 @@ export async function runPreMarketScanner(): Promise<ShortlistedStock[]> {
         volume: c.volume,
       }));
 
-      if (daily.length < 210) continue;
+      if (daily.length < 210) {
+        decisions.skip(inst.tradingsymbol, "history");
+        continue;
+      }
 
       const closes = daily.map((c) => c.close);
       const lastIdx = daily.length - 1;
       const close = closes[lastIdx];
 
       // Filter 1: Stock price between ₹50 and ₹2,000
-      if (close < 50 || close > 2000) continue;
+      if (close < 50 || close > 2000) {
+        decisions.skip(inst.tradingsymbol, "price");
+        continue;
+      }
 
       // Filter 3 & 4: Average daily turnover >= ₹10 crore over 20 sessions
       const last20 = daily.slice(-20);
       const avgTurnover =
         last20.reduce((sum, c) => sum + c.close * c.volume, 0) / last20.length;
       const avgTurnoverCr = avgTurnover / 1e7;
-      if (avgTurnoverCr < 10) continue;
+      if (avgTurnoverCr < 10) {
+        decisions.skip(inst.tradingsymbol, "turnover");
+        continue;
+      }
 
       // Filter 5: Daily price trend Close > EMA20 > EMA50 > EMA200
       const ema20Arr = calculateEMA(closes, 20);
@@ -149,17 +161,26 @@ export async function runPreMarketScanner(): Promise<ShortlistedStock[]> {
       const ema20 = ema20Arr[lastIdx];
       const ema50 = ema50Arr[lastIdx];
       const ema200 = ema200Arr[lastIdx];
-      if (!(close > ema20 && ema20 > ema50 && ema50 > ema200)) continue;
+      if (!(close > ema20 && ema20 > ema50 && ema50 > ema200)) {
+        decisions.skip(inst.tradingsymbol, "trend");
+        continue;
+      }
 
       // Filter 3: Daily RSI(14) 45-75
       const rsiArr = calculateRSI(closes, 14);
       const rsi14 = rsiArr[lastIdx];
-      if (Number.isNaN(rsi14) || rsi14 < 45 || rsi14 > 75) continue;
+      if (Number.isNaN(rsi14) || rsi14 < 45 || rsi14 > 75) {
+        decisions.skip(inst.tradingsymbol, "rsi");
+        continue;
+      }
 
       // Filter 4: Relative volume >= 1.0x
       const avgVol20 = last20.reduce((sum, c) => sum + c.volume, 0) / last20.length;
       const relVolume = avgVol20 > 0 ? daily[lastIdx].volume / avgVol20 : 0;
-      if (relVolume < 1.0) continue;
+      if (relVolume < 1.0) {
+        decisions.skip(inst.tradingsymbol, "volume");
+        continue;
+      }
 
       // Resistance = Highest high of previous 20 completed daily candles
       const resistance20d = Math.max(...last20.map((c) => c.high));
@@ -186,13 +207,14 @@ export async function runPreMarketScanner(): Promise<ShortlistedStock[]> {
         avgTurnoverCr: +avgTurnoverCr.toFixed(2),
         scannedAt: new Date().toISOString(),
       });
-    } catch {
-      // Skip individual symbol errors
+    } catch (err) {
+      logger.warn("Scanner", "SYMBOL_SCAN_FAILED", { symbol: inst.tradingsymbol, ...errorFields(err) });
     }
   }
 
+  decisions.report();
   const top20 = candidates.sort((a, b) => b.score - a.score).slice(0, 20);
   await writeShortlist(top20);
-  console.log(`[StockScanner] Shortlisted ${top20.length} stocks.`);
+  logger.info("Scanner", "SHORTLIST_SAVED", { scanned: universe.length, qualified: candidates.length, symbols: top20.map(stock => stock.tradingsymbol) });
   return top20;
 }

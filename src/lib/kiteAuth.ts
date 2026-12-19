@@ -4,6 +4,7 @@ import { generateSync } from "otplib";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { saveAccessToken } from "./zerodha";
+import { logger, errorFields } from "./logger";
 
 const SESSION_FILE = path.join(process.cwd(), ".zerodha-session.json");
 
@@ -221,16 +222,11 @@ export async function generateFreshAccessToken(): Promise<string> {
       kc.setAccessToken(session.access_token);
 
       await saveAccessToken(session.access_token);
-      console.log(`[KiteAuth] Access token refreshed at ${new Date().toISOString()}`);
+      logger.info("KiteAuth", "Access token refreshed");
 
       return session.access_token;
     } catch (err) {
-      const message = axios.isAxiosError(err)
-        ? JSON.stringify(err.response?.data ?? err.message)
-        : err instanceof Error
-          ? err.message
-          : String(err);
-      console.error("[KiteAuth] Token generation error:", message);
+      logger.error("KiteAuth", "TOKEN_REFRESH_FAILED", errorFields(err));
       throw err;
     } finally {
       refreshPromise = null;
@@ -282,7 +278,7 @@ export async function withKiteRetry<T>(
       throw err;
     }
 
-    console.warn("[KiteAuth] TokenException detected; refreshing token and retrying once...");
+    logger.warn("KiteAuth", "TOKEN_EXPIRED_RETRY_ONCE");
     await generateFreshAccessToken();
     return operation(kc);
   }
