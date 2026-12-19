@@ -1,13 +1,10 @@
 import { logger, scheduled } from "./logger";
 import cron from "node-cron";
-import { runBreakoutRetestCycle } from "./breakoutEngine";
-import { runIntradayCycle } from "./intradayEngine";
 import { generateFreshAccessToken } from "./kiteAuth";
 import { isWithinMarketHoursIST } from "./kiteMonitor";
 import { isTradingDayIST, refreshHolidaysFromNse, verifyMarketOpenToday } from "./marketCalendar";
 import { evaluateMarketRegime } from "./marketRegime";
 import { runOptionCycle } from "./optionEngine";
-import { runPreMarketScanner } from "./stockScanner";
 
 let isScheduled = false;
 let isRefreshing = false;
@@ -44,16 +41,8 @@ export function startKiteTokenScheduler(): void {
 
   logger.info("Scheduler", "Pre-market token refresh scheduled for 08:30 IST (Mon-Fri).");
 
-  cron.schedule(
-    "45 8 * * 1-5",
-    scheduled("scanner", async () => {
-      if (!(await isTradingDayIST())) return logger.info("Scheduler", "NON_TRADING_DAY");
-      logger.info("Scheduler", "STEP_STARTED", { step: "runPreMarketScanner" });
-      await runPreMarketScanner();
-      logger.info("Scheduler", "STEP_RETURNED", { step: "runPreMarketScanner" });
-    }),
-    { timezone: "Asia/Kolkata" },
-  );
+  // Swing pre-market scanner disabled
+  // cron.schedule("45 8 * * 1-5", ...)
 
   cron.schedule(
     "16 9 * * 1-5",
@@ -82,9 +71,7 @@ export function startKiteTokenScheduler(): void {
       logger.info("Scheduler", "STEP_STARTED", { step: "evaluateMarketRegime" });
       await evaluateMarketRegime();
       logger.info("Scheduler", "STEP_RETURNED", { step: "evaluateMarketRegime" });
-      logger.info("Scheduler", "STEP_STARTED", { step: "runBreakoutRetestCycle" });
-      await runBreakoutRetestCycle();
-      logger.info("Scheduler", "STEP_RETURNED", { step: "runBreakoutRetestCycle" });
+      // Swing Breakout+Retest disabled
     }),
     { timezone: "Asia/Kolkata" },
   );
@@ -93,9 +80,7 @@ export function startKiteTokenScheduler(): void {
     "*/5 9-15 * * 1-5",
     scheduled("intraday_options", async () => {
       if (!(await isTradingDayIST()) || !isWithinMarketHoursIST()) return;
-      logger.info("Scheduler", "STEP_STARTED", { step: "runIntradayCycle" });
-      await runIntradayCycle();
-      logger.info("Scheduler", "STEP_RETURNED", { step: "runIntradayCycle" });
+      // Intraday cycle disabled; Option cycle active
       logger.info("Scheduler", "STEP_STARTED", { step: "runOptionCycle" });
       await runOptionCycle();
       logger.info("Scheduler", "STEP_RETURNED", { step: "runOptionCycle" });
