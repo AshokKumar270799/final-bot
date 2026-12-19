@@ -151,6 +151,13 @@ export async function getConfirmedIntradayRegime(): Promise<"Bullish" | "Bearish
   const state = await readRegimeState();
   const latest = state.history[state.history.length - 1];
   if (!latest) return null;
+  if (process.env.KITE_TRADING_MODE === "options") {
+    const age = Date.now() - Date.parse(latest.evaluatedAt);
+    if (!Number.isFinite(age) || age < 0 || age > 20 * 60_000) {
+      logger.warn("Regime", "STALE_REGIME_ENTRY_BLOCKED");
+      return null;
+    }
+  }
   if (latest.regime === "Bullish") return "Bullish";
   if (latest.regime === "Bearish") return "Bearish";
   return null;

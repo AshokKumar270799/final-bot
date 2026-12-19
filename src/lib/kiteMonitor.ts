@@ -216,22 +216,24 @@ async function monitorOptionPositions(): Promise<void> {
   });
   if (openTrades.length === 0) return;
   const instruments = Array.from(new Set(openTrades.map((t) => `${t.exchange}:${t.tradingsymbol}`)));
-  const ltpMap = await monitorQuotes(instruments, "option", forceExit);
+  const liveOptions = process.env.KITE_TRADING_MODE === "options";
+  // A forced exit needs a verified broker position, not a quote.
+  const ltpMap = liveOptions && forceExit ? undefined : await monitorQuotes(instruments, "option", forceExit);
 
   for (const trade of openTrades) {
     const key = `${trade.exchange}:${trade.tradingsymbol}`;
-    const ltp = ltpMap[key]?.last_price;
+    const ltp = ltpMap?.[key]?.last_price;
     const position = {
       strategy: "option", symbol: trade.tradingsymbol, entryOrderId: trade.order_id,
       quantity: trade.quantity, slPrice: trade.sl_price, tpPrice: trade.tp_price, forceExit,
     };
-    if (typeof ltp !== "number" || ltp <= 0) {
+    if (!(liveOptions && forceExit) && (typeof ltp !== "number" || ltp <= 0)) {
       logger.error("KiteMonitor", forceExit ? "EOD_BLOCKED_NO_QUOTE" : "MISSING_QUOTE", position);
       continue;
     }
 
     let exitReason: "SL" | "TP" | "EOD_SQUAREOFF" | null = forceExit ? "EOD_SQUAREOFF" : null;
-    if (!exitReason) {
+    if (!exitReason && typeof ltp === "number") {
       if (trade.sl_price !== undefined && ltp <= trade.sl_price) exitReason = "SL";
       else if (trade.tp_price !== undefined && ltp >= trade.tp_price) exitReason = "TP";
     }
@@ -241,11 +243,35 @@ async function monitorOptionPositions(): Promise<void> {
     }
 
     try {
-      const exitOrder = await logSubmission("KiteMonitor", {
+      let entryPrice = trade.price ?? ltp;
+      const tag = "exit" + trade.order_id;
+      let previousExit: { order_id: string } | undefined;
+      if (liveOptions) {
+        const orders = await withKiteRetry(kc => kc.getOrders());
+        const related = orders.filter(o => o.exchange === "NFO" && o.product === "MIS" &&
+          o.tradingsymbol === trade.tradingsymbol);
+        const entry = related.find(o => o.order_id === trade.order_id && o.transaction_type === "BUY");
+        previousExit = related.find(o => o.transaction_type === "SELL" && o.tag === tag &&
+          !["REJECTED", "CANCELLED"].includes(o.status));
+        const pending = related.some(o => !["REJECTED", "CANCELLED", "COMPLETE"].includes(o.status));
+        const { net } = await withKiteRetry(kc => kc.getPositions());
+        const broker = net.find(p => p.exchange === "NFO" && p.product === "MIS" &&
+          p.tradingsymbol === trade.tradingsymbol);
+        if (!entry || entry.filled_quantity !== trade.quantity || trade.quantity <= 0 || !(entry.average_price > 0) ||
+            (!previousExit && (pending || !broker || broker.quantity !== trade.quantity))) {
+          logger.error("KiteMonitor", "EXIT_NEEDS_RECONCILIATION", {
+            ...position, pending, brokerQuantity: broker?.quantity, filled: entry?.filled_quantity,
+          });
+          continue;
+        }
+        entryPrice = entry.average_price;
+      }
+      const exitOrder = previousExit ?? await logSubmission("KiteMonitor", {
         ...position, action: "EXIT", side: "SELL", exitReason, ltp,
       }, () => withKiteRetry((kc) =>
         kc.placeOrder("regular", {
           exchange: "NFO",
+          ...(liveOptions ? { tag } : {}),
           tradingsymbol: trade.tradingsymbol,
           transaction_type: "SELL",
           quantity: trade.quantity,
@@ -255,19 +281,29 @@ async function monitorOptionPositions(): Promise<void> {
         } as Parameters<typeof kc.placeOrder>[1]),
       ));
 
-      const entryPrice = trade.price ?? ltp;
-      const closedAmount = +(ltp * trade.quantity).toFixed(2);
-      const pnl = +((ltp - entryPrice) * trade.quantity).toFixed(2);
+      let closePrice = ltp;
+      if (liveOptions) {
+        const history = await withKiteRetry(kc => kc.getOrderHistory(exitOrder.order_id));
+        const fill = history.at(-1);
+        if (fill?.status !== "COMPLETE" || fill.filled_quantity !== trade.quantity || !(fill.average_price > 0)) {
+          logger.error("KiteMonitor", "EXIT_FILL_UNCONFIRMED", { ...position, exitOrderId: exitOrder.order_id });
+          continue;
+        }
+        closePrice = fill.average_price;
+      }
+      if (!closePrice || !entryPrice) continue;
+      const closedAmount = +(closePrice * trade.quantity).toFixed(2);
+      const pnl = +((closePrice - entryPrice) * trade.quantity).toFixed(2);
 
       await closeLocalOptionTrade(trade.order_id, {
-        close_price: ltp,
+        close_price: closePrice,
         closed_amount: closedAmount,
         pnl,
         exit_reason: exitReason,
         exit_order_id: exitOrder.order_id,
       });
       logger.info("KiteMonitor", "EXIT_RECORDED_LOCALLY", {
-        ...position, exitReason, exitOrderId: exitOrder.order_id, ltp, estimatedPnl: pnl, fillVerified: false,
+        ...position, exitReason, exitOrderId: exitOrder.order_id, closePrice, pnl, fillVerified: liveOptions,
       });
 
       const { option: optSettings } = await readSettings();
@@ -298,7 +334,7 @@ export async function runIntradayMonitorTick(): Promise<void> {
 
   isMonitoringIntraday = true;
   try {
-    await monitorIntradayPositions();
+    if (process.env.KITE_TRADING_MODE !== "options") await monitorIntradayPositions();
     await monitorOptionPositions();
   } finally {
     isMonitoringIntraday = false;
@@ -417,7 +453,7 @@ export function startKitePositionMonitor(): void {
   }
   isScheduled = true;
 
-  cron.schedule(
+  if (process.env.KITE_TRADING_MODE !== "options") cron.schedule(
     "*/2 * * * 1-5",
     scheduled("runPositionMonitorTick", runPositionMonitorTick),
     { timezone: "Asia/Kolkata" },
@@ -429,5 +465,9 @@ export function startKitePositionMonitor(): void {
     { timezone: "Asia/Kolkata" },
   );
 
+  if (process.env.KITE_TRADING_MODE === "options") {
+    logger.info("KiteMonitor", "OPTIONS_MONITOR_STARTED", { intervalSeconds: 30, squareOffIST: "15:10" });
+    return;
+  }
   logger.info("KiteMonitor", "Swing monitor (2m) and Intraday monitor (30s) scheduled (09:15-15:30 IST, Mon-Fri).");
 }

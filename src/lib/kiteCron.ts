@@ -2,7 +2,7 @@ import { logger, scheduled } from "./logger";
 import cron from "node-cron";
 // import { runBreakoutRetestCycle } from "./breakoutEngine";
 // import { runIntradayCycle } from "./intradayEngine";
-import { generateFreshAccessToken } from "./kiteAuth";
+import { ensureAccessToken, generateFreshAccessToken } from "./kiteAuth";
 import { isWithinMarketHoursIST } from "./kiteMonitor";
 import { isTradingDayIST, refreshHolidaysFromNse, verifyMarketOpenToday } from "./marketCalendar";
 import { evaluateMarketRegime } from "./marketRegime";
@@ -26,6 +26,11 @@ export function startKiteTokenScheduler(): void {
     "30 8 * * 1-5",
     scheduled("auth", async () => {
       if (!(await isTradingDayIST())) return logger.info("Scheduler", "NON_TRADING_DAY");
+      if (process.env.KITE_TRADING_MODE === "options") {
+        logger.info("Scheduler", "CHECK_MANUAL_KITE_SESSION");
+        await ensureAccessToken();
+        return;
+      }
       if (isRefreshing) {
         logger.warn("Scheduler", "REFRESH_ALREADY_RUNNING");
         return;
@@ -42,7 +47,7 @@ export function startKiteTokenScheduler(): void {
     { timezone: "Asia/Kolkata" },
   );
 
-  logger.info("Scheduler", "Pre-market token refresh scheduled for 08:30 IST (Mon-Fri).");
+  logger.info("Scheduler", "AUTH_CHECK_SCHEDULED", { timeIST: "08:30" });
 
   // Disabled: Swing trading paused (Option trading active)
   // cron.schedule(
@@ -106,5 +111,5 @@ export function startKiteTokenScheduler(): void {
     { timezone: "Asia/Kolkata" },
   );
 
-  logger.info("Scheduler", "Pre-market scanner (08:45 IST), 15m Swing, and 5m Intraday cycles scheduled.");
+  logger.info("Scheduler", "OPTIONS_SCHEDULED", { regimeMinutes: 15, entryMinutes: 5 });
 }

@@ -20,6 +20,6 @@ for name in ("ZERODHA_API_KEY", "ZERODHA_API_SECRET", "ZERODHA_REDIRECT_URL"):
         raise RuntimeError(f"Empty configuration for {name}")
     os.environ[name] = value
 
-os.environ.update(KITE_OBSERVE_ONLY="1", NODE_ENV="production", NEXT_TELEMETRY_DISABLED="1",
+os.environ.update(KITE_OBSERVE_ONLY="0" if os.getenv("KITE_TRADING_MODE") == "options" else "1", NODE_ENV="production", NEXT_TELEMETRY_DISABLED="1",
                   HOSTNAME="127.0.0.1", PORT="3000")
 os.execv("/usr/local/bin/node", ["node", "--max-old-space-size=384", "server.js"])

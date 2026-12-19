@@ -24,8 +24,8 @@ type OrderRequestBody = {
 };
 
 export async function POST(request: Request) {
-  if (process.env.KITE_OBSERVE_ONLY === "1") {
-    return Response.json({ error: "Order operations disabled on observer" }, { status: 403 });
+  if (process.env.KITE_OBSERVE_ONLY === "1" || process.env.KITE_TRADING_MODE === "options") {
+    return Response.json({ error: "Manual orders disabled" }, { status: 403 });
   }
   let body: OrderRequestBody;
   try {
@@ -190,8 +190,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (process.env.KITE_OBSERVE_ONLY === "1") {
-    return Response.json({ error: "Order operations disabled on observer" }, { status: 403 });
+  if (process.env.KITE_OBSERVE_ONLY === "1" || process.env.KITE_TRADING_MODE === "options") {
+    return Response.json({ error: "Manual orders disabled" }, { status: 403 });
   }
   const { searchParams } = new URL(request.url);
   let orderId = searchParams.get("order_id")?.trim();

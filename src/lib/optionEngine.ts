@@ -205,6 +205,17 @@ export async function runOptionCycle(): Promise<void> {
   const slPrice = +(premium * (1 - slPct)).toFixed(2);
   const tpPrice = +(premium * (1 + tpPct)).toFixed(2);
 
+  if (process.env.KITE_TRADING_MODE === "options") {
+    const { net } = await withKiteRetry(kc => kc.getPositions());
+    const orders = await withKiteRetry(kc => kc.getOrders());
+    const occupied = net.some(p => p.exchange === "NFO" && p.tradingsymbol === contract.tradingsymbol && p.quantity !== 0);
+    const pending = orders.some(o => o.exchange === "NFO" && o.tradingsymbol === contract.tradingsymbol &&
+      !["REJECTED", "CANCELLED", "COMPLETE"].includes(o.status));
+    if (occupied || pending || getIstMinutes() > 14 * 60) {
+      return logger.warn("OptionEngine", "ENTRY_BLOCKED", { occupied, pending, symbol: contract.tradingsymbol });
+    }
+  }
+
   const order = await logSubmission("OptionEngine", {
     action: "ENTRY", symbol: contract.tradingsymbol, quantity: quantity, side: "BUY",
     referencePrice: premium, slPrice, tpPrice,

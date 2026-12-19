@@ -2,7 +2,7 @@
   "option": {
     "slPercent": 10,
     "tpPercent": 30,
-    "tradeAmount": 10000,
+    "tradeAmount": 15000,
     "maxDailyTrades": 15,
     "maxOpenTrades": 10
   }
