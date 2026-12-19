@@ -183,9 +183,19 @@ export async function runOptionCycle(): Promise<void> {
     trades.reduce((max, item) => Math.max(max, item.trade_number ?? 0), 0) + 1;
   const plrs = await getPlrsAllocation(nextTradeNumber, settings.tradeAmount);
 
-  const lots = Math.max(1, Math.round(plrs.finalAllocation / (premium * contract.lot_size)));
+  const lots = Math.max(1, Math.ceil(plrs.finalAllocation / (premium * contract.lot_size)));
   const quantity = lots * contract.lot_size;
-  const requiredCash = +(quantity * premium * 1.002).toFixed(2);
+  const orderValue = +(quantity * premium).toFixed(2);
+  const maxAllowed = +(plrs.finalAllocation * 1.05).toFixed(2);
+
+  if (orderValue < plrs.finalAllocation || orderValue > maxAllowed) {
+    console.warn(
+      `[OptionEngine] Skipping ${contract.tradingsymbol}: order value ₹${orderValue} outside [₹${plrs.finalAllocation}, ₹${maxAllowed}].`,
+    );
+    return;
+  }
+
+  const requiredCash = +(orderValue * 1.002).toFixed(2);
   const available = await getAvailableEquityBalance();
 
   if (available < requiredCash) {
